@@ -1,0 +1,8 @@
+{
+	// Cloudflare Workers config: serves this static site (index.html + assets/)
+	"name": "vrm",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "."
+	}
+}
