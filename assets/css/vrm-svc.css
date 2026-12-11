@@ -1,0 +1,114 @@
+/* =====================================================================
+   VRM — services 07 & 08 (experiment): Digital invitations · Modern CV
+   Built with the existing .vz system (600×240 stage, glass layers, --z depth, theme tokens).
+   Base styles = the finished state (shown as-is when reduced motion is on); keyframes run the loop.
+   ===================================================================== */
+.vz-invite{--rx:7deg;--ry:-12deg}.vz-cv{--rx:6deg;--ry:12deg}
+
+/* ---------- 07 · invitation (9s) ---------- */
+.vz .ivl{background:linear-gradient(90deg,transparent,var(--vc183),transparent);opacity:.5;animation:vziv-l 9s ease infinite both}
+.vz .ivb{border-radius:10px;animation:vziv-env 9s cubic-bezier(.4,0,.2,1) infinite both}
+.vz .ivb .ivin{inset:0;border-radius:inherit;background:linear-gradient(180deg,var(--vc161),transparent 70%)}
+.vz .ivfo{clip-path:polygon(0 100%,50% 0,100% 100%);background:linear-gradient(0deg,var(--vc162),var(--vc161) 80%);transform-origin:50% 100%;opacity:.95;animation:vziv-fo 9s cubic-bezier(.45,0,.2,1) infinite both}
+.vz .ivf{animation:vziv-env 9s cubic-bezier(.4,0,.2,1) infinite both;filter:drop-shadow(0 18px 18px rgba(0,0,0,.28))}
+.vz .ivfc{transform-origin:50% 0;transform:scaleY(0);animation:vziv-fc 9s cubic-bezier(.45,0,.2,1) infinite both}
+.vz .ivseal{left:129px;top:58px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--vc164),var(--vc163) 55%,var(--vc161));box-shadow:0 0 14px -4px var(--vc207s)}
+.vz .ivc{border-radius:9px;background:linear-gradient(165deg,var(--vc162) 0%,var(--vc161) 62%);border:1px solid var(--vc173);border-top-color:var(--vc172);box-shadow:0 16px 26px -14px var(--vc46s),inset 0 1px 0 var(--vc174s);
+  translate:0 -86px 8px;animation:vziv-card 9s cubic-bezier(.45,0,.15,1) infinite both}
+.vz .ivc svg .ivo{stroke-dasharray:1;stroke-dashoffset:0;animation:vziv-orn 9s cubic-bezier(.4,0,.2,1) infinite both}
+.vz .ivc .vb,.vz .ivc .ivp{animation:vziv-txt 9s ease infinite both}
+.vz .ivpt i{left:0;top:0;width:3px;height:3px;border-radius:50%;background:var(--vc164);box-shadow:0 0 8px var(--vc207s);opacity:0;animation:vziv-pt 9s ease-out var(--dl,0s) infinite both}
+.vz .ivch{opacity:1;animation:vzchip 9s ease infinite both}.vz .ivch2{animation-delay:.35s}
+.vz .ivch .up{left:7px;top:7px;width:20px;height:20px;border-radius:6px;background:var(--vc214);color:var(--vc164);--s:12px}
+@keyframes vziv-env{0%{opacity:0;translate:0 10px var(--z,0px)}7%,93%{opacity:1;translate:0 0 var(--z,0px)}100%{opacity:0;translate:0 6px var(--z,0px)}}
+@keyframes vziv-fc{0%,10%{transform:scaleY(1)}18%,82%{transform:scaleY(0)}90%,100%{transform:scaleY(1)}}
+@keyframes vziv-fo{0%,17%{transform:scaleY(0)}25%,76%{transform:scaleY(1)}83%,100%{transform:scaleY(0)}}
+@keyframes vziv-card{0%,22%{translate:0 0 8px}42%,70%{translate:0 -86px 8px}80%,100%{translate:0 0 8px}}
+@keyframes vziv-orn{0%,40%{stroke-dashoffset:1}56%,70%{stroke-dashoffset:0}78%,100%{stroke-dashoffset:1}}
+@keyframes vziv-txt{0%,36%{opacity:0}46%,72%{opacity:1}78%,100%{opacity:0}}
+@keyframes vziv-pt{0%,50%{opacity:0;translate:0 6px}58%{opacity:.85}76%,100%{opacity:0;translate:0 -24px}}
+@keyframes vziv-l{0%,26%{opacity:0;transform:scaleX(.4)}44%,84%{opacity:.5;transform:scaleX(1)}94%,100%{opacity:0;transform:scaleX(.4)}}
+
+/* ---------- 08 · CV (10s) ---------- */
+.vz .cvb{opacity:.5;transform:rotate(-6deg);animation:vzbob 8s ease-in-out infinite alternate}
+.vz .cvd{animation:vzcv-doc 10s cubic-bezier(.4,0,.2,1) infinite both}
+.vz .cva{left:16px;top:16px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--vc163),var(--vc161) 80%);border:1px solid var(--vc172);box-shadow:0 0 18px -6px var(--vc207s);overflow:hidden}
+.vz .cvr{border-radius:3px;background:linear-gradient(90deg,var(--vc182),var(--vc183));transform-origin:0 50%}
+.vz .cvr.dim,.vz .cvx s.dim{background:var(--vc181)}
+.vz .cvc{width:30px;height:7px;border-radius:99px;background:var(--vc187);border:1px solid var(--vc199)}
+.vz .cvh{left:16px;width:184px;height:5px}
+.vz .cvh::before{content:"";position:absolute;left:0;top:0;width:34px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--vc164),var(--vc163))}
+.vz .cvh::after{content:"";position:absolute;left:42px;right:0;top:2px;height:1px;background:linear-gradient(90deg,var(--vc173),transparent)}
+.vz .cvx{left:16px;width:184px;height:16px}
+.vz .cvx b{left:0;top:2px;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--vc164)}
+.vz .cvx s{left:16px;top:0;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--vc182),var(--vc183));text-decoration:none}
+.vz .cvx s.dim{height:4px}
+.vz .cvs{width:56px;height:5px;border-radius:99px;background:var(--vc187);overflow:hidden}
+.vz .cvs b,.vz .cvm b{left:0;top:0;bottom:0;border-radius:inherit;background:linear-gradient(90deg,var(--vc163),var(--vc164));transform-origin:0 50%;box-shadow:0 0 10px -2px var(--vc209s)}
+.vz .cvp{animation:vzbob 7s ease-in-out infinite alternate}
+.vz .cvp .zring{left:12px;top:12px;width:32px;height:32px}
+.vz .cvp .rg{stroke-dasharray:1;stroke-dashoffset:.12;animation:vzdraw2 10s cubic-bezier(.4,0,.2,1) infinite both}
+.vz .cvm{width:104px;height:4px;border-radius:99px;background:var(--vc187);overflow:hidden}
+.vz .cvok{opacity:1;animation:vzok 10s ease infinite both}
+.vz .cvok .okc{left:50%;top:50%;margin:-22px 0 0 -22px;width:44px;height:44px}
+.vz .cvok .okc circle,.vz .cvok .okc path{stroke-dashoffset:0}
+@keyframes vzcv-doc{0%{opacity:0;translate:0 0 -40px;scale:.96}8%,94%{opacity:1;translate:0 0 0px;scale:1}100%{opacity:0;translate:0 0 -20px;scale:.98}}
+
+/* light theme: the envelope shadow is softer */
+html[data-theme="light"] .vz .ivf{filter:drop-shadow(0 14px 16px rgba(30,49,42,.16))}
+
+/* configurator: six project types sit in a 3 × 2 grid */
+@media (min-width:640px){.tcards{grid-template-columns:repeat(3,1fr)}}
+.vz .cva{animation:vzcv-av 10s cubic-bezier(.3,.7,.2,1) infinite both}
+.vz .cvr{animation:vzcv-r0 10s cubic-bezier(.4,0,.2,1) infinite both}.vz .cvr.dim{animation-name:vzcv-r1}
+.vz .cvc[style*="--i:0"]{animation:vzcv-c0 10s ease infinite both}
+.vz .cvc[style*="--i:1"]{animation:vzcv-c1 10s ease infinite both}
+.vz .cvc[style*="--i:2"]{animation:vzcv-c2 10s ease infinite both}
+.vz .cvh[style*="--i:0"]{animation:vzcv-h0 10s ease infinite both}
+.vz .cvh[style*="--i:1"]{animation:vzcv-h1 10s ease infinite both}
+.vz .cvh[style*="--i:2"]{animation:vzcv-h2 10s ease infinite both}
+.vz .cvx[style*="--i:0"]{animation:vzcv-x0 10s cubic-bezier(.3,.7,.2,1) infinite both}
+.vz .cvx[style*="--i:1"]{animation:vzcv-x1 10s cubic-bezier(.3,.7,.2,1) infinite both}
+.vz .cvx[style*="--i:2"]{animation:vzcv-x2 10s cubic-bezier(.3,.7,.2,1) infinite both}
+.vz .cvs[style*="--i:0"]{animation:vzcv-s0 10s ease infinite both}.vz .cvs[style*="--i:0"] b{animation:vzcv-sf0 10s cubic-bezier(.3,.7,.2,1) infinite both}
+.vz .cvs[style*="--i:1"]{animation:vzcv-s1 10s ease infinite both}.vz .cvs[style*="--i:1"] b{animation:vzcv-sf1 10s cubic-bezier(.3,.7,.2,1) infinite both}
+.vz .cvs[style*="--i:2"]{animation:vzcv-s2 10s ease infinite both}.vz .cvs[style*="--i:2"] b{animation:vzcv-sf2 10s cubic-bezier(.3,.7,.2,1) infinite both}
+.vz .cvm[style*="--i:0"] b{animation:vzcv-m0 10s cubic-bezier(.3,.7,.2,1) infinite both}
+.vz .cvm[style*="--i:1"] b{animation:vzcv-m1 10s cubic-bezier(.3,.7,.2,1) infinite both}
+@keyframes vzcv-av{0%,8%{opacity:0;transform:scale(.6)}13%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-r0{0%,12%{transform:scaleX(0)}20%,90%{transform:scaleX(1)}96%,100%{transform:scaleX(1);opacity:0}}
+@keyframes vzcv-r1{0%,15%{transform:scaleX(0)}23%,90%{transform:scaleX(1)}96%,100%{transform:scaleX(1);opacity:0}}
+@keyframes vzcv-c0{0%,20%{opacity:0;transform:translateY(5px) scale(.96)}25%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-c1{0%,22%{opacity:0;transform:translateY(5px) scale(.96)}27%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-c2{0%,24%{opacity:0;transform:translateY(5px) scale(.96)}29%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-h0{0%,28%{opacity:0;transform:translateX(-8px)}33%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-h1{0%,42%{opacity:0;transform:translateX(-8px)}47%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-h2{0%,54%{opacity:0;transform:translateX(-8px)}59%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-x0{0%,32%{opacity:0;transform:translateY(6px)}37%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-x1{0%,36%{opacity:0;transform:translateY(6px)}41%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-x2{0%,46%{opacity:0;transform:translateY(6px)}51%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-s0{0%,55%{opacity:0;transform:none}60%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-sf0{0%,57%{transform:scaleX(0)}69%,90%{transform:scaleX(1)}96%,100%{transform:scaleX(1);opacity:0}}
+@keyframes vzcv-s1{0%,57%{opacity:0;transform:none}62%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-sf1{0%,59%{transform:scaleX(0)}71%,90%{transform:scaleX(1)}96%,100%{transform:scaleX(1);opacity:0}}
+@keyframes vzcv-s2{0%,59%{opacity:0;transform:none}64%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes vzcv-sf2{0%,61%{transform:scaleX(0)}73%,90%{transform:scaleX(1)}96%,100%{transform:scaleX(1);opacity:0}}
+@keyframes vzcv-m0{0%,40%{transform:scaleX(0)}56%,90%{transform:scaleX(1)}96%,100%{transform:scaleX(1);opacity:0}}
+@keyframes vzcv-m1{0%,46%{transform:scaleX(0)}62%,90%{transform:scaleX(1)}96%,100%{transform:scaleX(1);opacity:0}}
+
+/* configurator: questions that belong to one kind of project */
+#cfgForm .grp[data-only]{display:none}
+#cfgForm[data-kind="site"] .grp[data-only="site"],#cfgForm:not([data-kind]) .grp[data-only="site"],#cfgForm[data-kind="invite"] .grp[data-only="invite"],#cfgForm[data-kind="cv"] .grp[data-only="cv"]{display:grid}
+#cfgForm .cfg-txt{min-width:min(340px,100%)}
+/* pop-up / service page: audience list, result, scope note (same type scale as the existing pop-up) */
+.sd-aud{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.sd-aud li{padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);color:var(--text-2);font-size:13.5px;line-height:1.3}
+.sd-scope{font-size:12.5px;line-height:1.5;color:var(--text-3)}
+.pg-x{display:grid;gap:12px;margin-top:26px}
+/* the two new pop-ups are longer: keep their illustration at the top while the text scrolls */
+@media (min-width:761px){.sd:has(.sd-aud){align-items:start}.sd:has(.sd-aud) .sd-art{align-self:start;position:sticky;top:0}}
+
+/* services content refinement: show the page eyebrow and the full card description (no 2-line cut) */
+#v-home[data-page="services"] #services .eyebrow{display:inline-flex}
+#v-home[data-page="services"] #services .h2{margin-top:18px}
+#svcX .sx-d{display:block;-webkit-line-clamp:unset;overflow:visible}

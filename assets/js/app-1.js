@@ -45,7 +45,8 @@ const I18N_EXTRA = {
 /* =====================================================================
    DATA (structure only — all visible text lives in I18N below)
    ===================================================================== */
-const SERVICES = [{ id: "web", icon: "code" }, { id: "landing", icon: "target" }, { id: "uiux", icon: "pen" }, { id: "ecom", icon: "bag" }, { id: "redesign", icon: "refresh" }, { id: "care", icon: "wrench" }];
+const SERVICES = [{ id: "web", icon: "code", cfg: "business" }, { id: "landing", icon: "target", cfg: "landing" }, { id: "uiux", icon: "pen" }, { id: "ecom", icon: "bag", cfg: "ecom" }, { id: "redesign", icon: "refresh" }, { id: "care", icon: "wrench" },
+  /* v-svc8 */ { id: "invite", icon: "mail", cfg: "invite" }, { id: "cv", icon: "user", cfg: "cv" }];
 const PROJECTS = [
   { id: "atelier",   name: "Atelier Noir", kind: "corp",    cat: "corporate", hk: "corp" },
   { id: "lumiere",   name: "Lumière",      kind: "shop",    cat: "shop",      hk: "shop" },
@@ -58,7 +59,8 @@ const CATS = ["business", "landing", "shop", "corporate", "creative"];
 const PACKAGES = ["launch", "business", "signature"];
 const CMP_ROWS = [{ k: "design", v: "iii" }, { k: "resp", v: "iii" }, { k: "seo", v: "iii" }, { k: "multi", v: "ooo" }, { k: "cms", v: "nii" }, { k: "ecom", v: "noo" }, { k: "anim", v: "noi" }, { k: "maint", v: "ooi" }];
 const CFG = {
-  type: ["landing", "business", "ecom", "custom"], pages: ["p1", "p2", "p3", "p4", "p5"],
+  type: ["landing", "business", "ecom", "custom", "invite", "cv"],
+  event: ["wedding", "engage", "bday", "christen", "corp", "opening", "other"], ifeat: ["countdown", "map", "rsvp", "photos", "music"], cvfmt: ["pdf", "online", "both"], pages: ["p1", "p2", "p3", "p4", "p5"],
   design: ["custom", "brand", "minimal", "bold", "premium", "corporate"],
   features: ["forms", "cms", "booking", "pay", "accounts", "search", "analytics"],
   integ: ["pay", "crm", "analytics", "email", "booking", "social", "maps"],
@@ -78,8 +80,6 @@ const I18N = {
    "menu": "Menu",
    "close": "Close menu",
    "scroll": "Scroll to services",
-   "prev": "Previous project",
-   "next": "Next project",
    "back": "Back",
    "dlgClose": "Close"
   },
@@ -688,8 +688,6 @@ const I18N = {
    "menu": "Մենյու",
    "close": "Փակել մենյուն",
    "scroll": "Ոլորել դեպի ծառայություններ",
-   "prev": "Նախորդ նախագիծ",
-   "next": "Հաջորդ նախագիծ",
    "back": "Հետ",
    "dlgClose": "Փակել"
   },
@@ -1298,8 +1296,6 @@ const I18N = {
    "menu": "Меню",
    "close": "Закрыть меню",
    "scroll": "Прокрутить к услугам",
-   "prev": "Предыдущий проект",
-   "next": "Следующий проект",
    "back": "Назад",
    "dlgClose": "Закрыть"
   },
@@ -1900,6 +1896,169 @@ const I18N = {
   }
  }
 };
+/* v-svc8 + content refinement: all eight services (names, card texts, pop-up content) in hy · en · ru */
+(() => {
+  const SCOPE = { hy: "Ծառայության ծավալը և ներառված հնարավորությունները որոշվում են ըստ ձեր նախագծի պահանջների և ընտրված փաթեթի։",
+    en: "The scope of work and included features depend on your project requirements and selected package.",
+    ru: "Объём работ и включённые возможности определяются требованиями вашего проекта и выбранным пакетом." };
+  const HDR = { hy: { inc: "Ի՞նչ է ներառում ծառայությունը", aud: "Ո՞ւմ համար է նախատեսված", res: "Ի՞նչ կստանաք արդյունքում" },
+    en: { inc: "What’s included?", aud: "Who is it for?", res: "What will you get?" },
+    ru: { inc: "Что входит в услугу?", aud: "Для кого предназначена услуга?", res: "Что вы получите?" } };
+  const INTRO = { hy: { eyebrow: "ՄԵՐ ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐԸ", title: ["Թվային լուծումներ ձեր բիզնեսի", "և գաղափարների համար։"], lead: "Առաջին գաղափարից մինչև պատրաստի արդյունք՝ ստեղծում ենք լուծումներ ձեր նպատակներին համապատասխան։", learn: "Իմանալ ավելին" },
+    en: { eyebrow: "OUR SERVICES", title: ["Digital solutions for your", "business and ideas."], lead: "From the first idea to the finished result, we create solutions that fit your goals.", learn: "Learn more" },
+    ru: { eyebrow: "НАШИ УСЛУГИ", title: ["Цифровые решения для вашего", "бизнеса и идей."], lead: "От первой идеи до готового результата — создаём решения, которые соответствуют вашим целям.", learn: "Подробнее" } };
+  /* [title, card text, pop-up text, included[], for whom[], result, CTA] */
+  const S = {
+    hy: [
+      ["Կայքերի նախագծում և ստեղծում", "Ստեղծում ենք կայքեր, որոնք ներկայացնում են ձեր բրենդը, ձևավորում վստահություն և օգնում զարգացնել բիզնեսը։",
+        "Յուրաքանչյուր բիզնես ունի իր առանձնահատկություններն ու նպատակները։ Մենք ստեղծում ենք կայքեր, որոնք արտահայտում են ձեր բրենդի ինքնությունը, հեշտացնում հաճախորդների հետ կապը և նպաստում ձեր բիզնեսի զարգացմանը։",
+        ["Ձեր բիզնեսի կարիքների ուսումնասիրություն", "Կայքի կառուցվածքի և արտաքին տեսքի նախագծում", "Անհատական և ժամանակակից դիզայն", "Հարմարեցում հեռախոսներին, պլանշետներին և համակարգիչներին", "Արագ և հուսալի աշխատանքի ապահովում", "Անհրաժեշտ գործիքների և հնարավորությունների ավելացում", "Կայքի փորձարկում և գործարկում"],
+        ["Փոքր և միջին բիզնես", "Ընկերություններ", "Անհատ ձեռնարկատերեր", "Մասնագետներ", "Նորաստեղծ բիզնեսներ", "Անձնական բրենդներ"],
+        "Ձեր բիզնեսին համապատասխան, ժամանակակից և օգտագործման համար հարմար կայք, որը կդառնա ձեր թվային ներկայության կարևոր մասը։", "Սկսել նախագիծը"],
+      ["Գովազդային էջերի ստեղծում", "Ստեղծում ենք գեղեցիկ և արդյունավետ էջեր՝ ձեր առաջարկը ներկայացնելու և նոր հաճախորդներ ներգրավելու համար։",
+        "Երբ ցանկանում եք ներկայացնել կոնկրետ ապրանք, ծառայություն, միջոցառում կամ հատուկ առաջարկ, միշտ չէ, որ անհրաժեշտ է բազմաէջ կայք։ Մենք ստեղծում ենք մեկէջանոց կայքեր, որտեղ անհրաժեշտ ամբողջ տեղեկատվությունը ներկայացված է պարզ, գրավիչ և հասկանալի ձևով։",
+        ["Ձեր առաջարկին համապատասխան անհատական դիզայն", "Ապրանքի կամ ծառայության գրավիչ ներկայացում", "Տեղեկատվության պարզ և տրամաբանական դասավորություն", "Պատվերի, գրանցման և կապի հարմար ձևեր", "Սոցիալական ցանցերի և կապի միջոցների միացում", "Հարմարեցում հեռախոսներին և համակարգիչներին", "Էջի փորձարկում և գործարկում"],
+        ["Փոքր և միջին բիզնես", "Անհատ ձեռնարկատերեր", "Միջոցառումների կազմակերպիչներ", "Դասընթացներ", "Նոր ապրանքներ և ծառայություններ", "Հատուկ առաջարկներ", "Գովազդային արշավներ"],
+        "Ժամանակակից և նպատակային կայք, որը կենտրոնացնում է հաճախորդի ուշադրությունը ձեր առաջարկի վրա և հեշտացնում պատվիրելու, գրանցվելու կամ ձեզ հետ կապ հաստատելու գործընթացը։", "Սկսել նախագիծը"],
+      ["Կայքերի դիզայն", "Ստեղծում ենք ինքնատիպ, գեղեցիկ և օգտագործման համար հարմար դիզայն՝ ձեր բրենդին համապատասխան։",
+        "Կայքի արտաքին տեսքը հաճախ ձեր բիզնեսի մասին առաջին տպավորությունն է։ Մենք նախագծում ենք գեղեցիկ և մտածված դիզայն, որտեղ յուրաքանչյուր տարր ունի իր նշանակությունը, իսկ այցելուն հեշտությամբ գտնում է իրեն անհրաժեշտ տեղեկատվությունը։",
+        ["Բրենդի ոճի և կարիքների ուսումնասիրություն", "Գունային համադրությունների և տառատեսակների ընտրություն", "Կայքի էջերի արտաքին տեսքի նախագծում", "Հարմար և հասկանալի նավիգացիա", "Հեռախոսային և համակարգչային դիզայն", "Դիզայնի ներկայացում և համաձայնեցված փոփոխություններ"],
+        ["Նորաստեղծ բիզնեսներ", "Ընկերություններ", "Անձնական բրենդներ", "Գործող կայքերի սեփականատերեր"],
+        "Պրոֆեսիոնալ և ինքնատիպ դիզայն, որը համապատասխանում է ձեր բրենդին, գրավում ուշադրությունը և հեշտացնում կայքի օգտագործումը։", "Պատվիրել դիզայն"],
+      ["Առցանց խանութների ստեղծում", "Ներկայացրեք ձեր ապրանքները և վաճառեք առցանց՝ գեղեցիկ ու հարմար կայքի միջոցով։",
+        "Ձեր խանութը կարող է հասանելի լինել հաճախորդներին նաև առցանց։ Մենք ստեղծում ենք խանութներ, որտեղ ապրանքները ներկայացված են գրավիչ ձևով, իսկ ընտրության և պատվերի գործընթացը պարզ ու հարմար է։",
+        ["Խանութի անհատական դիզայն", "Ապրանքների կատալոգ և բաժիններ", "Ապրանքների նկարագրություններ և գներ", "Որոնման և զտման հնարավորություններ", "Գնումների զամբյուղ և պատվերի ձևակերպում", "Վճարման և առաքման համակարգերի միացում՝ ըստ անհրաժեշտության", "Ապրանքների և պատվերների կառավարում"],
+        ["Մանրածախ խանութներ", "Հագուստի բրենդներ", "Արտադրողներ", "Գեղեցկության բրենդներ", "Առցանց վաճառողներ"],
+        "Ձեր ապրանքները ներկայացնելու և վաճառելու համար նախատեսված առցանց հարթակ, որը հարմար է ինչպես հաճախորդների, այնպես էլ ձեր բիզնեսի համար։", "Ստեղծել առցանց խանութ"],
+      ["Կայքերի վերափոխում", "Նոր տեսք, ավելի հարմար օգտագործում և նոր հնարավորություններ ձեր գործող կայքի համար։",
+        "Եթե ձեր կայքը հնացել է, դանդաղ է աշխատում կամ այլևս չի համապատասխանում ձեր բիզնեսի մակարդակին, ժամանակն է այն թարմացնելու։ Մենք ուսումնասիրում ենք գործող կայքը և առաջարկում բարելավումներ՝ պահպանելով այն, ինչն արդեն արդյունավետ է աշխատում։",
+        ["Գործող կայքի ուսումնասիրություն", "Արտաքին տեսքի ամբողջական կամ մասնակի թարմացում", "Կայքի կառուցվածքի բարելավում", "Արագության և օգտագործման հարմարավետության բարելավում", "Հեռախոսային տարբերակի կատարելագործում", "Նոր հնարավորությունների ավելացում՝ ըստ անհրաժեշտության", "Թարմացված կայքի փորձարկում"],
+        ["Գործող կայք ունեցող բիզնեսներ", "Հնացած կայքերի սեփականատերեր", "Վերաբրենդավորում իրականացնող ընկերություններ", "Զարգացող բիզնեսներ"],
+        "Թարմացված և ժամանակակից կայք, որն ավելի լավ է ներկայացնում ձեր բիզնեսը և ավելի հարմար է հաճախորդների համար։", "Թարմացնել իմ կայքը"],
+      ["Կայքերի սպասարկում և զարգացում", "Հոգում ենք ձեր կայքի բնականոն աշխատանքի, թարմացումների և հետագա զարգացման մասին։",
+        "Կայքի գործարկումը համագործակցության ավարտը չէ։ Ձեր բիզնեսի զարգացման հետ փոխվում են նաև կայքի կարիքները։ Մենք օգնում ենք պահպանել կայքի աշխատանքը, կատարել անհրաժեշտ փոփոխություններ և զարգացնել դրա հնարավորությունները։",
+        ["Կայքի աշխատանքի պարբերական ստուգում", "Տեխնիկական խնդիրների բացահայտում և լուծում", "Տեքստերի և նկարների թարմացում", "Արագության բարելավում", "Անվտանգության թարմացումներ՝ ըստ կիրառվող համակարգի", "Նոր բաժինների և հնարավորությունների ավելացում՝ ըստ համաձայնության"],
+        ["Կայք ունեցող բիզնեսներ", "Առցանց խանութներ", "Պարբերաբար թարմացվող կայքեր", "Երկարաժամկետ գործընկերություն փնտրող ընկերություններ"],
+        "Թարմացված և խնամված կայք, որի տեխնիկական հարցերի վրա ավելի քիչ ժամանակ կծախսեք՝ կենտրոնանալով ձեր բիզնեսի զարգացման վրա։", "Քննարկել սպասարկման պայմանները"],
+      ["Թվային հրավիրատոմսերի ստեղծում", "Ստեղծում ենք գեղեցիկ և ինքնատիպ թվային հրավիրատոմսեր՝ ձեր կյանքի կարևոր իրադարձությունների համար։",
+        "Յուրաքանչյուր կարևոր իրադարձություն արժանի է յուրահատուկ հրավերի։ Մենք ստեղծում ենք անհատական, շարժական և ինտերակտիվ թվային հրավիրատոմսեր, որոնք կարող եք ուղարկել ձեր հյուրերին մեկ հղումով։",
+        ["Միջոցառման թեմային համապատասխան անհատական դիզայն", "Գեղեցիկ անիմացիաներ և անցումներ", "Լուսանկարների և երաժշտության ավելացում", "Միջոցառման ամսաթվի հետհաշվարկ", "Անցկացման վայրի ներկայացում քարտեզով", "Հյուրերի մասնակցության հաստատման հնարավորություն", "Հարմարեցում հեռախոսներին և համակարգիչներին", "Անհատական հղում՝ հրավիրատոմսը տարածելու համար"],
+        ["Հարսանիք", "Նշանադրություն", "Ծննդյան տարեդարձ", "Մկրտություն", "Կորպորատիվ միջոցառումներ", "Բացման արարողություններ", "Այլ տոնական առիթներ"],
+        "Գեղեցիկ և հիշվող թվային հրավիրատոմս, որը կփոխանցի ձեր միջոցառման տրամադրությունը և կհեշտացնի հյուրերին հրավիրելու գործընթացը։", "Պատվիրել հրավիրատոմս"],
+      ["Ժամանակակից ինքնակենսագրականների ստեղծում", "Ներկայացրեք ձեր մասնագիտական փորձն ու հմտությունները ժամանակակից, ինքնատիպ և պրոֆեսիոնալ ձևով։",
+        "Ձեր ինքնակենսագրականը ձեր մասնագիտական առաջին տպավորությունն է։ Մենք ստեղծում ենք ժամանակակից ինքնակենսագրականներ և անհատական ներկայացուցչական կայքեր, որոնք ընդգծում են ձեր փորձը, ձեռքբերումները և մասնագիտական առավելությունները։",
+        ["Մասնագիտությանը համապատասխան անհատական դիզայն", "Աշխատանքային փորձի և կրթության հստակ ներկայացում", "Հմտությունների և ձեռքբերումների ընդգծում", "Բովանդակության կառուցվածքի բարելավում", "Պրոֆեսիոնալ PDF ինքնակենսագրական", "Ինտերակտիվ առցանց ինքնակենսագրական՝ ըստ ցանկության", "Անձնական պորտֆոլիոյի ներկայացում", "Բազմալեզու տարբերակի ստեղծում՝ ըստ անհրաժեշտության"],
+        ["Աշխատանք փնտրողներ", "Ուսանողներ", "Սկսնակ մասնագետներ", "Փորձառու մասնագետներ", "Ղեկավարներ", "Ֆրիլանսերներ", "Անձնական բրենդներ"],
+        "Պրոֆեսիոնալ և հիշվող ինքնակենսագրական, որը հստակ ներկայացնում է ձեր մասնագիտական արժեքը և օգնում առանձնանալ մյուս թեկնածուներից։", "Պատվիրել ինքնակենսագրական"]
+    ],
+    en: [
+      ["Website Design & Development", "Websites that present your brand, build trust and help your business grow.",
+        "Every business has its own character and goals. We create websites that express your brand’s identity, make it easier for customers to reach you and support the growth of your business.",
+        ["Understanding your business needs", "Planning the website’s structure and look", "A personal, modern design", "Works well on phones, tablets and computers", "Fast, reliable performance", "The tools and features you need", "Testing and launch"],
+        ["Small and medium businesses", "Companies", "Sole entrepreneurs", "Professionals", "New businesses", "Personal brands"],
+        "A modern, easy-to-use website made for your business that becomes a key part of your online presence.", "Start a project"],
+      ["Landing Page Development", "Beautiful, effective pages that present your offer and attract new customers.",
+        "When you want to present a specific product, service, event or special offer, you don’t always need a multi-page website. We create one-page websites that present everything people need to know in a clear, attractive and easy-to-follow way.",
+        ["A personal design built around your offer", "An attractive presentation of your product or service", "Clear, logical layout of information", "Easy order, sign-up and contact forms", "Links to your social media and contact channels", "Works well on phones and computers", "Testing and launch"],
+        ["Small and medium businesses", "Sole entrepreneurs", "Event organisers", "Courses and trainings", "New products and services", "Special offers", "Advertising campaigns"],
+        "A modern, focused page that keeps visitors’ attention on your offer and makes it easy to order, sign up or get in touch.", "Start a project"],
+      ["Website Design", "Distinctive, beautiful and easy-to-use design that fits your brand.",
+        "How your website looks is often the first impression of your business. We create beautiful, well-considered designs where every element has a purpose and visitors easily find what they are looking for.",
+        ["Getting to know your brand’s style and needs", "Choosing colours and typefaces", "Designing the look of each page", "Clear, easy navigation", "Designs for phones and computers", "Presenting the design and making agreed changes"],
+        ["New businesses", "Companies", "Personal brands", "Owners of existing websites"],
+        "A professional, distinctive design that matches your brand, draws attention and makes your website easy to use.", "Order a design"],
+      ["Online Store Development", "Present your products and sell online with a beautiful, easy-to-use website.",
+        "Your store can be open to customers online as well. We create stores where products are presented attractively and choosing and ordering is simple and convenient.",
+        ["A personal design for your store", "Product catalogue and categories", "Product descriptions and prices", "Search and filters", "Shopping cart and checkout", "Payment and delivery services connected as needed", "Managing products and orders"],
+        ["Retail stores", "Fashion brands", "Manufacturers", "Beauty brands", "Online sellers"],
+        "An online platform for presenting and selling your products that is convenient both for your customers and for your business.", "Create an online store"],
+      ["Website Redesign", "A new look, easier use and new possibilities for your existing website.",
+        "If your website looks dated, works slowly or no longer reflects the level of your business, it’s time to refresh it. We review your current website and suggest improvements while keeping what already works well.",
+        ["A review of your current website", "A full or partial refresh of its look", "Better structure", "Faster and easier to use", "An improved mobile version", "New features as needed", "Testing the refreshed website"],
+        ["Businesses with an existing website", "Owners of dated websites", "Companies going through a rebrand", "Growing businesses"],
+        "A refreshed, modern website that presents your business better and is more convenient for your customers.", "Refresh my website"],
+      ["Website Maintenance & Improvement", "We look after your website’s smooth operation, updates and further development.",
+        "Launching a website is not the end of our work together. As your business grows, your website’s needs change too. We help keep your website running, make the changes you need and expand what it can do.",
+        ["Regular checks of how the website works", "Finding and fixing technical issues", "Updating text and images", "Improving speed", "Security updates, depending on the platform used", "New sections and features, as agreed"],
+        ["Businesses with a website", "Online stores", "Websites that are updated regularly", "Companies looking for a long-term partner"],
+        "A well-kept, up-to-date website, so you spend less time on technical matters and more on growing your business.", "Discuss maintenance terms"],
+      ["Digital Invitation Design", "Beautiful, one-of-a-kind digital invitations for the moments that matter most in your life.",
+        "Every important occasion deserves an invitation of its own. We design personal, animated and interactive digital invitations that you can send to all your guests with a single link.",
+        ["A personal design that matches the theme of your event", "Elegant animations and transitions", "Your photos and music", "A countdown to the event date", "The venue shown on a map", "Guest RSVP", "Works beautifully on phones and computers", "A personal link for sharing the invitation"],
+        ["Weddings", "Engagements", "Birthdays", "Christenings", "Corporate events", "Opening ceremonies", "Other celebrations"],
+        "A beautiful, memorable digital invitation that carries the mood of your event and makes inviting guests effortless.", "Order an invitation"],
+      ["Modern CV & Resume Design", "Present your experience and skills in a modern, distinctive and professional way.",
+        "Your CV is your first professional impression. We create modern CVs and personal portfolio websites that bring out your experience, achievements and professional strengths.",
+        ["A personal design suited to your profession", "A clear presentation of your work experience and education", "Your skills and achievements brought to the front", "A better-structured content flow", "A professional PDF CV", "An interactive online CV, if you would like one", "A personal portfolio section", "A multilingual version when you need it"],
+        ["Job seekers", "Students", "Early-career professionals", "Experienced professionals", "Executives", "Freelancers", "Personal brands"],
+        "A professional, memorable CV that shows your value clearly and helps you stand out from other candidates.", "Order a CV"]
+    ],
+    ru: [
+      ["Проектирование и создание сайтов", "Создаём сайты, которые представляют ваш бренд, вызывают доверие и помогают развивать бизнес.",
+        "У каждого бизнеса свои особенности и цели. Мы создаём сайты, которые передают индивидуальность вашего бренда, упрощают связь с клиентами и помогают развитию бизнеса.",
+        ["Изучение потребностей вашего бизнеса", "Проектирование структуры и внешнего вида сайта", "Индивидуальный современный дизайн", "Удобство на телефонах, планшетах и компьютерах", "Быстрая и надёжная работа", "Нужные инструменты и возможности", "Тестирование и запуск сайта"],
+        ["Малый и средний бизнес", "Компании", "Индивидуальные предприниматели", "Специалисты", "Новые проекты", "Личные бренды"],
+        "Современный и удобный сайт, созданный под ваш бизнес, который станет важной частью вашего присутствия в интернете.", "Начать проект"],
+      ["Создание лендингов", "Создаём красивые и эффективные страницы, чтобы представить ваше предложение и привлечь новых клиентов.",
+        "Чтобы представить конкретный товар, услугу, мероприятие или специальное предложение, не всегда нужен многостраничный сайт. Мы создаём одностраничные сайты, где вся нужная информация подана просто, привлекательно и понятно.",
+        ["Индивидуальный дизайн под ваше предложение", "Привлекательная подача товара или услуги", "Простая и логичная структура информации", "Удобные формы заказа, регистрации и связи", "Подключение соцсетей и способов связи", "Удобство на телефонах и компьютерах", "Тестирование и запуск страницы"],
+        ["Малый и средний бизнес", "Индивидуальные предприниматели", "Организаторы мероприятий", "Курсы и обучение", "Новые товары и услуги", "Специальные предложения", "Рекламные кампании"],
+        "Современная целевая страница, которая удерживает внимание клиента на вашем предложении и упрощает заказ, регистрацию или связь с вами.", "Начать проект"],
+      ["Дизайн сайтов", "Создаём самобытный, красивый и удобный дизайн, соответствующий вашему бренду.",
+        "Внешний вид сайта — часто первое впечатление о вашем бизнесе. Мы создаём красивый и продуманный дизайн, где у каждого элемента есть своё назначение, а посетитель легко находит нужную информацию.",
+        ["Изучение стиля и потребностей бренда", "Подбор цветов и шрифтов", "Проектирование внешнего вида страниц", "Удобная и понятная навигация", "Дизайн для телефонов и компьютеров", "Презентация дизайна и согласованные правки"],
+        ["Новые проекты", "Компании", "Личные бренды", "Владельцы действующих сайтов"],
+        "Профессиональный и самобытный дизайн, который соответствует вашему бренду, привлекает внимание и делает сайт удобным.", "Заказать дизайн"],
+      ["Создание интернет-магазинов", "Представьте свои товары и продавайте онлайн с помощью красивого и удобного сайта.",
+        "Ваш магазин может быть доступен клиентам и в интернете. Мы создаём магазины, где товары представлены привлекательно, а выбор и оформление заказа — просты и удобны.",
+        ["Индивидуальный дизайн магазина", "Каталог и разделы товаров", "Описания и цены товаров", "Поиск и фильтры", "Корзина и оформление заказа", "Подключение оплаты и доставки — при необходимости", "Управление товарами и заказами"],
+        ["Розничные магазины", "Бренды одежды", "Производители", "Бренды красоты", "Онлайн-продавцы"],
+        "Онлайн-площадка для представления и продажи ваших товаров, удобная и для клиентов, и для вашего бизнеса.", "Создать интернет-магазин"],
+      ["Редизайн сайтов", "Новый облик, более удобное использование и новые возможности для вашего сайта.",
+        "Если ваш сайт устарел, медленно работает или больше не соответствует уровню вашего бизнеса, пора его обновить. Мы изучаем действующий сайт и предлагаем улучшения, сохраняя то, что уже хорошо работает.",
+        ["Анализ действующего сайта", "Полное или частичное обновление внешнего вида", "Улучшение структуры сайта", "Повышение скорости и удобства", "Улучшение мобильной версии", "Новые возможности — при необходимости", "Тестирование обновлённого сайта"],
+        ["Компании с действующим сайтом", "Владельцы устаревших сайтов", "Компании в процессе ребрендинга", "Развивающийся бизнес"],
+        "Обновлённый современный сайт, который лучше представляет ваш бизнес и удобнее для клиентов.", "Обновить мой сайт"],
+      ["Поддержка и развитие сайтов", "Заботимся о стабильной работе вашего сайта, его обновлении и дальнейшем развитии.",
+        "Запуск сайта — не конец сотрудничества. Вместе с развитием бизнеса меняются и потребности сайта. Мы помогаем поддерживать его работу, вносить нужные изменения и расширять его возможности.",
+        ["Регулярная проверка работы сайта", "Выявление и устранение технических проблем", "Обновление текстов и изображений", "Повышение скорости", "Обновления безопасности — в зависимости от платформы", "Новые разделы и возможности — по согласованию"],
+        ["Компании с сайтом", "Интернет-магазины", "Регулярно обновляемые сайты", "Компании, которые ищут долгосрочного партнёра"],
+        "Ухоженный и актуальный сайт: вы тратите меньше времени на технические вопросы и больше — на развитие бизнеса.", "Обсудить условия поддержки"],
+      ["Создание цифровых приглашений", "Красивые и неповторимые цифровые приглашения для самых важных событий вашей жизни.",
+        "Каждое важное событие заслуживает особого приглашения. Мы создаём персональные анимированные и интерактивные цифровые приглашения, которые можно отправить всем гостям одной ссылкой.",
+        ["Индивидуальный дизайн в стиле вашего события", "Красивые анимации и переходы", "Ваши фотографии и музыка", "Обратный отсчёт до даты события", "Место проведения на карте", "Подтверждение участия гостями", "Удобно на телефонах и компьютерах", "Персональная ссылка для рассылки приглашения"],
+        ["Свадьба", "Помолвка", "День рождения", "Крестины", "Корпоративные мероприятия", "Церемонии открытия", "Другие праздники"],
+        "Красивое и запоминающееся цифровое приглашение, которое передаёт настроение вашего события и упрощает приглашение гостей.", "Заказать приглашение"],
+      ["Создание современных резюме", "Представьте свой профессиональный опыт и навыки современно, самобытно и профессионально.",
+        "Резюме — это ваше первое профессиональное впечатление. Мы создаём современные резюме и персональные сайты-визитки, которые подчёркивают ваш опыт, достижения и профессиональные преимущества.",
+        ["Индивидуальный дизайн под вашу профессию", "Чёткое представление опыта работы и образования", "Акцент на навыках и достижениях", "Улучшенная структура содержания", "Профессиональное резюме в PDF", "Интерактивное онлайн-резюме — по желанию", "Раздел с личным портфолио", "Многоязычная версия — при необходимости"],
+        ["Соискатели", "Студенты", "Начинающие специалисты", "Опытные специалисты", "Руководители", "Фрилансеры", "Личные бренды"],
+        "Профессиональное и запоминающееся резюме, которое ясно показывает вашу ценность как специалиста и помогает выделиться среди других кандидатов.", "Заказать резюме"]
+    ]
+  };
+  const CFGX = {
+    hy: { type: { invite: "Թվային հրավիրատոմս", cv: "Ինքնակենսագրական" }, groups: { event: "Միջոցառման տեսակ", evdate: "Միջոցառման ամսաթիվ", ifeat: "Ինտերակտիվ հնարավորություններ", prof: "Մասնագիտություն", cvfmt: "Ցանկալի ձևաչափ" },
+      event: { wedding: "Հարսանիք", engage: "Նշանադրություն", bday: "Ծննդյան տարեդարձ", christen: "Մկրտություն", corp: "Կորպորատիվ միջոցառում", opening: "Բացման արարողություն", other: "Այլ առիթ" },
+      ifeat: { countdown: "Հետհաշվարկ", map: "Վայրը քարտեզով", rsvp: "Մասնակցության հաստատում", photos: "Լուսանկարներ", music: "Երաժշտություն" },
+      cvfmt: { pdf: "PDF ինքնակենսագրական", online: "Առցանց ինքնակենսագրական", both: "Երկուսն էլ" }, profPh: "Օրինակ՝ ֆինանսական վերլուծաբան", err: "Խնդրում ենք ընտրել ծառայության տեսակը։" },
+    en: { type: { invite: "Digital invitation", cv: "CV / resume" }, groups: { event: "Event type", evdate: "Event date", ifeat: "Interactive features", prof: "Profession", cvfmt: "Preferred format" },
+      event: { wedding: "Wedding", engage: "Engagement", bday: "Birthday", christen: "Christening", corp: "Corporate event", opening: "Opening ceremony", other: "Other occasion" },
+      ifeat: { countdown: "Countdown", map: "Venue map", rsvp: "RSVP", photos: "Photos", music: "Music" }, cvfmt: { pdf: "PDF CV", online: "Online CV", both: "Both" }, profPh: "e.g. financial analyst", err: "Please choose the type of service." },
+    ru: { type: { invite: "Цифровое приглашение", cv: "Резюме" }, groups: { event: "Тип события", evdate: "Дата события", ifeat: "Интерактивные возможности", prof: "Профессия", cvfmt: "Желаемый формат" },
+      event: { wedding: "Свадьба", engage: "Помолвка", bday: "День рождения", christen: "Крестины", corp: "Корпоративное мероприятие", opening: "Церемония открытия", other: "Другой повод" },
+      ifeat: { countdown: "Обратный отсчёт", map: "Карта места", rsvp: "Подтверждение участия", photos: "Фотографии", music: "Музыка" }, cvfmt: { pdf: "Резюме в PDF", online: "Онлайн-резюме", both: "Оба варианта" }, profPh: "например, финансовый аналитик", err: "Пожалуйста, выберите тип услуги." }
+  };
+  Object.keys(S).forEach(l => {
+    const V = I18N[l].svc, C = I18N[l].cfg, rows = S[l];
+    Object.assign(V, INTRO[l]);
+    V.items = rows.map(r => ({ t: r[0], d: r[1] })); V.lead2 = rows.map(r => r[2]); V.inc = rows.map(r => r[3]);
+    V.aud = rows.map(r => r[4]); V.res = rows.map(r => r[5]); V.cta = rows.map(r => r[6]);
+    V.hdr = HDR[l]; V.scope = SCOPE[l];
+    const X = CFGX[l];
+    Object.assign(C.opts.type, X.type); Object.assign(C.groups, X.groups);
+    C.opts.event = X.event; C.opts.ifeat = X.ifeat; C.opts.cvfmt = X.cvfmt; C.profPh = X.profPh; C.errStepSvc = X.err;
+  });
+})();
 
 /* =====================================================================
    ART v2 — bespoke animated compositions (SVG / CSS 3D). No stock illustrations.
@@ -1975,7 +2134,9 @@ const VZI = {
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-4 4-5.6 7-5.6s5.8 1.6 7 5.6"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
-  pulse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>'
+  pulse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>'
 };
 const VZ = (id, inner) => `<div class="vz vz-${id}" aria-hidden="true"><div class="vz-glow"></div><div class="vz-st"><div class="vz-px"><div class="vz-sc">${inner}<i class="vz-fl"></i></div></div></div></div>`;
 const vzWatch = (cls = "") => `<svg class="vw ${cls}" viewBox="0 0 100 132" aria-hidden="true" focusable="false">
@@ -2061,6 +2222,39 @@ const BENTO_ART = {
       <circle class="shr" cx="83" cy="94" r="34" fill="none" stroke="#B0EDE3" stroke-width="1.4"/>
       <path class="shc" pathLength="1" d="m62 96 15 15 29-33" fill="none" stroke="#B0EDE3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}`)
 };
+
+/* v-svc8: 07 · digital invitation — envelope opens, the card rises, ornaments draw, then it all folds back (9s loop) */
+BENTO_ART.invite = () => VZ("invite", `
+    ${vzL("ivl ivl1", "left:12px;top:132px;width:140px;height:1px;--z:-30px")}${vzL("ivl ivl2", "left:448px;top:96px;width:140px;height:1px;--z:-30px")}
+    ${vzL("gl ivb", "left:160px;top:92px;width:280px;height:142px;--z:0px", `<i class="ivin"></i>`)}
+    ${vzL("ivfo", "left:160px;top:28px;width:280px;height:64px;--z:-2px")}
+    ${vzL("ivc", "left:178px;top:100px;width:244px;height:126px;--z:6px", `<svg viewBox="0 0 200 112" preserveAspectRatio="none"><path pathLength="1" class="ivo" d="M38 20h46M116 20h46" stroke="#B0EDE3" stroke-width="1.2" stroke-linecap="round"/>
+      <circle pathLength="1" class="ivo" cx="100" cy="20" r="8" fill="none" stroke="#B0EDE3" stroke-width="1.2"/><path pathLength="1" class="ivo" d="M96 20h8M100 16v8" stroke="#278C82" stroke-width="1.2" stroke-linecap="round"/>
+      <path pathLength="1" class="ivo" d="M30 98c14-8 26-8 40 0s26 8 40 0 26-8 40 0 18 6 20 4" fill="none" stroke="#278C82" stroke-width="1.1" stroke-linecap="round"/>
+      <rect pathLength="1" class="ivo" x="8" y="8" width="184" height="96" rx="7" fill="none" stroke="rgba(176,237,227,.22)" stroke-width="1"/></svg>
+      ${vzB(76, 42, 92, 8, "vh")}${vzB(58, 60, 128, 5)}${vzB(80, 71, 84, 5)}<b class="pill ivp" style="left:92px;top:86px;width:60px;height:13px"></b>`)}
+    ${vzL("ivf", "left:160px;top:92px;width:280px;height:142px;--z:14px", `<svg viewBox="0 0 232 128" preserveAspectRatio="none"><path d="M0 0 116 74 232 0V128H0Z" fill="url(#ivF)"/><path d="M0 128 96 62M232 128 136 62" stroke="rgba(176,237,227,.22)" stroke-width="1"/><path d="M0 0 116 74 232 0" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/></svg>`)}
+    ${vzL("ivfc", "left:160px;top:92px;width:280px;height:84px;--z:16px", `<svg viewBox="0 0 232 74" preserveAspectRatio="none"><path d="M0 0H232L116 74Z" fill="url(#ivC)"/><path d="M0 0 116 74 232 0" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/></svg><i class="ivseal"></i>`)}
+    ${[[150, 70, 0], [442, 58, .5], [176, 34, 1.1], [420, 150, 1.6], [300, 18, .8], [470, 112, 2.1]].map(([x, y, d]) => vzL("ivpt", `left:${x}px;top:${y}px;--z:${40 + d * 14}px;--dl:${d}s`, `<i></i>`)).join("")}
+    ${vzL("gl zchip ivch ivch1", "left:30px;top:52px;width:92px;height:36px;--z:64px", `<b class="up">${VZI.cal}</b>${vzB(30, 11, 36, 5, "vh")}${vzB(30, 20, 24, 4)}`)}
+    ${vzL("gl zchip ivch ivch2", "left:474px;top:164px;width:100px;height:36px;--z:58px", `<b class="up">${VZI.pin}</b>${vzB(30, 11, 40, 5, "vh")}${vzB(30, 20, 26, 4)}`)}`);
+
+/* v-svc8: 08 · modern CV — the document forms, profile and sections fill in, skills rise, a check confirms (10s loop) */
+BENTO_ART.cv = () => VZ("cv", `
+    ${vzL("gl cvb", "left:150px;top:30px;width:196px;height:196px;--z:-46px")}
+    ${vzL("gl cvd", "left:200px;top:14px;width:216px;height:214px;--z:0px", `
+      <i class="cva"><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7" fill="rgba(176,237,227,.22)"/><path d="M7 36c1.5-7.5 6.8-11 13-11s11.5 3.5 13 11" fill="rgba(176,237,227,.22)"/></svg></i>
+      <i class="cvr" style="left:64px;top:22px;width:96px;height:8px;--i:0"></i><i class="cvr dim" style="left:64px;top:36px;width:66px;height:5px;--i:1"></i>
+      ${[0, 1, 2].map(i => `<i class="cvc" style="left:${64 + i * 38}px;top:48px;--i:${i}"></i>`).join("")}
+      <i class="cvh" style="top:74px;--i:0"></i>
+      ${[0, 1].map(i => `<i class="cvx" style="top:${88 + i * 22}px;--i:${i}"><b></b><s style="width:${[118, 96][i]}px"></s><s class="dim" style="top:9px;width:${[84, 70][i]}px"></s></i>`).join("")}
+      <i class="cvh" style="top:136px;--i:1"></i>
+      <i class="cvx ed" style="top:150px;--i:2"><b></b><s style="width:104px"></s><s class="dim" style="top:9px;width:60px"></s></i>
+      <i class="cvh" style="top:178px;--i:2"></i>
+      ${[0, 1, 2].map(i => `<i class="cvs" style="left:${16 + i * 64}px;top:190px;--i:${i}"><b style="width:${[78, 92, 64][i]}%"></b></i>`).join("")}`)}
+    ${vzL("gl cvp", "left:44px;top:120px;width:132px;height:72px;--z:52px", `<b class="zring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#0e3430" stroke-width="4"/><circle class="rg" pathLength="1" cx="18" cy="18" r="14" fill="none" stroke="#B0EDE3" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)"/></svg></b>${vzB(52, 22, 62, 6, "vh")}${vzB(52, 36, 44, 5)}${[0, 1].map(i => `<i class="cvm" style="left:14px;top:${54 + i * 8}px;--i:${i}"><b style="width:${[86, 62][i]}%"></b></i>`).join("")}`)}
+    ${vzL("gl zok cvok", "left:438px;top:116px;width:78px;height:78px;--z:78px", `<b class="okc"><svg viewBox="0 0 48 48"><circle pathLength="1" cx="24" cy="24" r="20" fill="none" stroke="#278C82" stroke-width="2.4"/><path pathLength="1" d="m14.5 24.5 6.5 6.5 12.5-14" fill="none" stroke="#B0EDE3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b>`)}`);
+
 
 /* ---------- feature 3: modular architecture ---------- */
 function buildArch() {
@@ -2231,7 +2425,8 @@ const observeMk = root => $$(".mkw", root || document).forEach(w => mkRO.observe
 /* ------------------------------ services bento ------------------------------ */
 function buildBento() {
   const arts = [BENTO_ART.web(), BENTO_ART.landing(), BENTO_ART.uiux(), BENTO_ART.ecom(), BENTO_ART.redesign("b"), BENTO_ART.care()];
-  $("#bento").innerHTML = SERVICES.map((s, i) => `
+  /* home bento keeps its original six cards */
+  $("#bento").innerHTML = SERVICES.slice(0, 6).map((s, i) => `
     <article class="bc b${i + 1} rv" style="--d:${(i % 3) * .08}s">
       <div class="bc-art">${arts[i]}</div>
       <div class="bc-b"><div class="bc-top"><span>${pad(i + 1)}</span></div><h3 data-i18n="svc.items.${i}.t"></h3><p data-i18n="svc.items.${i}.d"></p>
@@ -2240,7 +2435,7 @@ function buildBento() {
 }
 
 /* ------------------------------ services page: cards that open a pop-up ------------------------------ */
-const svcArt = i => [BENTO_ART.web(), BENTO_ART.landing(), BENTO_ART.uiux(), BENTO_ART.ecom(), BENTO_ART.redesign("x"), BENTO_ART.care()][i];
+const svcArt = i => BENTO_ART[SERVICES[i].id]("x");
 function buildServiceCards() {
   $("#svcX").innerHTML = SERVICES.map((s, i) => `
     <button type="button" class="sx rv" data-svc="${i}" style="--d:${(i % 2) * .08}s" aria-haspopup="dialog">
@@ -2249,15 +2444,19 @@ function buildServiceCards() {
       <span class="sx-plus" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span>
     </button>`).join("");
 }
+/* v-svc8: audience · result · scope (used by the two new services) */
+const svcExtra = i => `<p class="eyebrow" style="margin-top:6px">${esc(t("svc.hdr.aud"))}</p><ul class="sd-aud">${t("svc.aud." + i).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p class="eyebrow" style="margin-top:6px">${esc(t("svc.hdr.res"))}</p><p class="mut">${esc(t("svc.res." + i))}</p><p class="sd-scope">${esc(t("svc.scope"))}</p>`;
 let svcOpener = null;
 function openSvc(i) {
   const d = $("#svcDlg"), s = SERVICES[i]; svcOpener = document.activeElement;
   d.innerHTML = `<div class="dlg sd"><button class="x" type="button" id="svcClose" aria-label="${esc(t("a11y.dlgClose"))}">${icon("x")}</button>
     <div class="sd-art" aria-hidden="true">${svcArt(i).replace('id="rwx"', 'id="rwxd"').replace('url(#rwx)', 'url(#rwxd)')}</div>
     <div class="sd-b"><p class="eyebrow">${esc(t("sp.eyebrow"))} ${pad(i + 1)}</p><h3 id="svcT">${esc(t("svc.items." + i + ".t"))}</h3><p class="mut">${esc(t("svc.lead2." + i))}</p>
-      <p class="eyebrow" style="margin-top:6px">${esc(t("sp.included"))}</p>
+      <p class="eyebrow" style="margin-top:6px">${esc(t("svc.hdr.inc"))}</p>
       <ol class="incl sd-l">${t("svc.inc." + i).map((x, j) => `<li style="animation-delay:${j * .1}s"><b>${pad(j + 1)}</b><span>${esc(x)}</span></li>`).join("")}</ol>
-      <div class="sd-cta"><button type="button" class="btn btn-primary glow" id="svcGo" data-svc-go="${s.id}"><span>${esc(t("sp.start"))}</span>${icon("arrow", "ic ic-arrow")}</button>
+      ${svcExtra(i)}
+      <div class="sd-cta"><button type="button" class="btn btn-primary glow" id="svcGo" data-svc-go="${s.id}"${s.cfg ? ` data-cfgtype="${s.cfg}"` : ""}><span>${esc(t("svc.cta." + i))}</span>${icon("arrow", "ic ic-arrow")}</button>
       <a class="btn btn-ghost" href="#service-${s.id}" data-route="service-${s.id}" id="svcPage"><span>${esc(t("svc.learn"))}</span></a></div></div></div>`;
   try { d.showModal(); } catch (e) { d.setAttribute("open", ""); }
   track("service_popup", { service: s.id });
@@ -2267,7 +2466,7 @@ $("#svcDlg").addEventListener("close", () => { if (svcOpener && document.contain
 document.addEventListener("click", e => {
   const sx = e.target.closest(".sx"); if (sx) { openSvc(+sx.dataset.svc); return; }
   if (e.target.closest("#svcClose") || e.target.id === "svcDlg") { closeSvc(); return; }
-  if (e.target.closest("#svcGo")) { svcOpener = null; closeSvc(); goSec("configurator"); return; }
+  if (e.target.closest("#svcGo")) { const ct = e.target.closest("#svcGo").dataset.cfgtype; if (ct) cfgPick(ct); svcOpener = null; closeSvc(); goSec("configurator"); return; }
   if (e.target.closest("#svcPage")) { svcOpener = null; closeSvc(); }
 });
 
@@ -2371,7 +2570,7 @@ function toggleFaq(btn) {
 }
 
 /* ------------------------------ work: horizontal gallery ------------------------------ */
-let projFilter = "all", hgDist = 0;
+let projFilter = "all";
 const hgWrap = $("#hgWrap"), hgStick = $("#hgStick"), hgTrack = $("#hgTrack");
 function buildWork() {
   $("#filters").innerHTML = ["all", ...CATS].map(c => `<button class="chip" type="button" data-filter="${c}" aria-pressed="${c === projFilter}" data-i18n="${c === "all" ? "work.all" : "work.cats." + c}"></button>`).join("");
@@ -2389,26 +2588,10 @@ function setFilter(f) {
   projFilter = f;
   $$("#filters .chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.filter === f)));
   $$(".wc", hgTrack).forEach(c => { c.hidden = !(f === "all" || c.dataset.cat === f); c.classList.remove("seen"); });
-  hgTrack.scrollTo({ left: 0, behavior: "auto" }); layoutGallery();
   requestAnimationFrame(() => $$(".wc:not([hidden])", hgTrack).forEach((c, i) => setTimeout(() => c.classList.add("seen"), 120 + i * 120)));
   track("filter_projects", { category: f });
 }
-function layoutGallery() { hgStick.classList.add("native"); hgWrap.style.height = ""; hgTrack.style.transform = ""; hgDist = 0; updateGallery(); }
-const cardStep = () => { const c = $(".wc:not([hidden])", hgTrack); return c ? c.getBoundingClientRect().width + 26 : 400; };
-function updateGallery() {
-  const max = hgTrack.scrollWidth - hgTrack.clientWidth, x = hgTrack.scrollLeft, p = max > 0 ? clamp(x / max) : 0, cards = $$(".wc:not([hidden])", hgTrack);
-  $("#hgBar").parentElement.style.setProperty("--hp", p.toFixed(4));
-  const prev = $("#hgPrev"), next = $("#hgNext"); if (prev) { prev.disabled = x <= 4; next.disabled = x >= max - 4; }
-  const cnt = $("#hgCnt"); if (cnt && cards.length) { const i = clamp(Math.round(x / cardStep()), 0, cards.length - 1); cnt.textContent = pad(i + 1) + " / " + pad(cards.length); }
-}
-hgTrack.addEventListener("scroll", () => requestAnimationFrame(updateGallery), { passive: true });
-document.addEventListener("click", e => { if (e.target.closest("#hgPrev")) hgTrack.scrollBy({ left: -cardStep() }); else if (e.target.closest("#hgNext")) hgTrack.scrollBy({ left: cardStep() }); });
-hgTrack.addEventListener("keydown", e => { if (e.key === "ArrowRight") { hgTrack.scrollBy({ left: cardStep() }); e.preventDefault(); } else if (e.key === "ArrowLeft") { hgTrack.scrollBy({ left: -cardStep() }); e.preventDefault(); } });
-/* mouse drag (touch and trackpad already scroll natively) */
-let dragX = null, dragS = 0, dragMoved = false;
-hgTrack.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest(".pv-view,.pv-ctl")) return; dragX = e.clientX; dragS = hgTrack.scrollLeft; dragMoved = false; });
-addEventListener("pointermove", e => { if (dragX === null) return; const dx = e.clientX - dragX; if (!dragMoved && Math.abs(dx) > 6) { dragMoved = true; hgTrack.classList.add("drag"); } if (dragMoved) hgTrack.scrollLeft = dragS - dx; });
-addEventListener("pointerup", () => { if (dragX === null) return; dragX = null; if (dragMoved) { const st = cardStep(), t = Math.round(hgTrack.scrollLeft / st) * st; hgTrack.classList.remove("drag"); hgTrack.scrollTo({ left: t }); } });
+function layoutGallery() { hgStick.classList.add("native"); }
 
 /* ------------------------------ process ------------------------------ */
 /* v26: VRM energy-flow timeline. Dark and still until ~30% of the section is visible, then plays once (~3.4s). */
@@ -2472,28 +2655,41 @@ function procFlowInit(el) {
 }
 
 /* ------------------------------ configurator (step-by-step) ------------------------------ */
-const cfgDefault = () => ({ type: null, pages: null, design: [], features: [], ecom: false, multi: false, langs: [], anim: null, integ: [], maint: null, budget: null, date: "", flexible: false });
+const cfgDefault = () => ({ type: null, pages: null, design: [], features: [], ecom: false, multi: false, langs: [], anim: null, integ: [], maint: null, budget: null, date: "", flexible: false,
+  /* v-svc8 */ event: null, evdate: "", ifeat: [], prof: "", cvfmt: null });
+/* v-svc8: invitations and CVs are not websites — they skip the website-only questions */
+const SVC_KINDS = ["invite", "cv"];
+const cfgKind = () => SVC_KINDS.includes(cfgState.type) ? cfgState.type : "site";
+const MULTI_G = ["design", "features", "integ", "langs", "ifeat"];
+function cfgPick(v) { if (!CFG.type.includes(v)) return; cfgState.type = v; try { syncConfigUI(); } catch (e) { /* configurator not built yet */ } }
 let cfgState = cfgDefault(), step = 0, cfgDone = false;
 const TICONS = {
   landing: '<svg viewBox="0 0 100 52"><rect class="ts" x="30" y="4" width="40" height="44" rx="5"/><path class="ts" d="M38 14h24M38 22h16"/><rect class="ts" x="38" y="32" width="24" height="9" rx="4.5"/></svg>',
   business: '<svg viewBox="0 0 100 52"><rect class="ts" x="8" y="8" width="38" height="36" rx="5"/><rect class="ts" x="54" y="8" width="38" height="36" rx="5"/><path class="ts" d="M16 18h22M16 26h14M62 18h22M62 26h14"/></svg>',
   ecom: '<svg viewBox="0 0 100 52"><path class="ts" d="M28 14h40l-5 24H33zM38 14v-3a10 10 0 0 1 20 0v3"/><circle class="ts" cx="38" cy="44" r="2.5"/><circle class="ts" cx="58" cy="44" r="2.5"/></svg>',
-  custom: '<svg viewBox="0 0 100 52"><circle class="ts" cx="50" cy="26" r="9"/><circle class="ts" cx="18" cy="12" r="5"/><circle class="ts" cx="82" cy="12" r="5"/><circle class="ts" cx="18" cy="42" r="5"/><circle class="ts" cx="82" cy="42" r="5"/><path class="ts" d="M23 14l19 8M77 14l-19 8M23 40l19-8M77 40l-19-8"/></svg>'
+  custom: '<svg viewBox="0 0 100 52"><circle class="ts" cx="50" cy="26" r="9"/><circle class="ts" cx="18" cy="12" r="5"/><circle class="ts" cx="82" cy="12" r="5"/><circle class="ts" cx="18" cy="42" r="5"/><circle class="ts" cx="82" cy="42" r="5"/><path class="ts" d="M23 14l19 8M77 14l-19 8M23 40l19-8M77 40l-19-8"/></svg>',
+  invite: '<svg viewBox="0 0 100 52"><rect class="ts" x="28" y="12" width="44" height="32" rx="4"/><path class="ts" d="m28 14 22 16 22-16"/><rect class="ts" x="36" y="4" width="28" height="16" rx="2"/></svg>',
+  cv: '<svg viewBox="0 0 100 52"><rect class="ts" x="32" y="4" width="36" height="44" rx="4"/><circle class="ts" cx="43" cy="15" r="4.5"/><path class="ts" d="M52 13h10M52 18h6M39 28h22M39 34h16M39 40h20"/></svg>'
 };
 function buildConfigurator() {
   const opt = (g, v) => `<button class="opt" type="button" data-g="${g}" data-v="${v}" aria-pressed="false" data-i18n="cfg.opts.${g}.${v}"></button>`;
-  const grp = (g, n, body) => `<div class="grp"><h4><span data-i18n="cfg.groups.${g}"></span><em>${n}</em></h4>${body}</div>`;
+  const grp = (g, n, body, only) => `<div class="grp"${only ? ` data-only="${only}"` : ""} data-g-wrap="${g}"><h4><span data-i18n="cfg.groups.${g}"></span><em>${n}</em></h4>${body}</div>`;
   const sw = (g, key) => `<button class="sw" type="button" data-sw="${g}" aria-pressed="false"><span class="tr"></span><span data-i18n="cfg.${key}"></span></button>`;
   const panels = [
     grp("type", "01", `<div class="tcards">${CFG.type.map(v => `<button class="tcard" type="button" data-g="type" data-v="${v}" aria-pressed="false">${TICONS[v]}<span data-i18n="cfg.opts.type.${v}"></span></button>`).join("")}</div>`) +
-    grp("pages", "02", `<div class="opts">${CFG.pages.map(v => opt("pages", v)).join("")}</div>`) +
+    grp("pages", "02", `<div class="opts">${CFG.pages.map(v => opt("pages", v)).join("")}</div>`, "site") +
+    grp("event", "02", `<div class="opts">${CFG.event.map(v => opt("event", v)).join("")}</div>`, "invite") +
+    grp("evdate", "03", `<div class="opts"><input class="date" id="cfgEvDate" type="date" aria-labelledby="cfgEvLbl"></div><span id="cfgEvLbl" class="sr" data-i18n="cfg.groups.evdate"></span>`, "invite") +
+    grp("prof", "02", `<div class="opts"><input class="date cfg-txt" id="cfgProf" type="text" maxlength="120" autocomplete="organization-title" aria-labelledby="cfgProfLbl"></div><span id="cfgProfLbl" class="sr" data-i18n="cfg.groups.prof"></span>`, "cv") +
+    grp("cvfmt", "03", `<div class="opts">${CFG.cvfmt.map(v => opt("cvfmt", v)).join("")}</div>`, "cv") +
     grp("design", "03", `<div class="opts">${CFG.design.map(v => opt("design", v)).join("")}</div>`),
-    grp("features", "01", `<div class="opts">${CFG.features.map(v => opt("features", v)).join("")}</div>`) +
-    grp("ecom", "02", `<div class="opts">${sw("ecom", "ecomLabel")}</div>`) +
+    grp("features", "01", `<div class="opts">${CFG.features.map(v => opt("features", v)).join("")}</div>`, "site") +
+    grp("ifeat", "01", `<div class="opts">${CFG.ifeat.map(v => opt("ifeat", v)).join("")}</div>`, "invite") +
+    grp("ecom", "02", `<div class="opts">${sw("ecom", "ecomLabel")}</div>`, "site") +
     grp("multi", "03", `<div class="opts">${sw("multi", "multiLabel")}</div><div class="opts sub" id="langSub">${CFG.langs.map(v => opt("langs", v)).join("")}</div>`) +
-    grp("anim", "04", `<div class="opts">${CFG.anim.map(v => opt("anim", v)).join("")}</div>`) +
-    grp("integ", "05", `<div class="opts">${CFG.integ.map(v => opt("integ", v)).join("")}</div>`),
-    grp("maint", "01", `<div class="opts">${CFG.maint.map(v => opt("maint", v)).join("")}</div>`) +
+    grp("anim", "04", `<div class="opts">${CFG.anim.map(v => opt("anim", v)).join("")}</div>`, "site") +
+    grp("integ", "05", `<div class="opts">${CFG.integ.map(v => opt("integ", v)).join("")}</div>`, "site"),
+    grp("maint", "01", `<div class="opts">${CFG.maint.map(v => opt("maint", v)).join("")}</div>`, "site") +
     grp("budget", "02", `<div class="opts">${CFG.budget.map(v => opt("budget", v)).join("")}</div>`) +
     grp("launch", "03", `<div class="opts"><input class="date" id="cfgDate" type="date" aria-labelledby="cfgDateLbl"><button class="opt" type="button" data-flex="1" aria-pressed="false" data-i18n="cfg.flexible"></button></div><span id="cfgDateLbl" class="sr" data-i18n="cfg.groups.launch"></span>`),
     `<div class="frm">
@@ -2517,6 +2713,9 @@ function buildConfigurator() {
   const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
   $("#cfgDate").min = today.toISOString().slice(0, 10);
   $("#cfgForm").addEventListener("submit", onSubmit);
+  $("#cfgEvDate").min = today.toISOString().slice(0, 10);
+  $("#cfgEvDate").addEventListener("change", e => { cfgState.evdate = e.target.value; renderSummary(); });
+  $("#cfgProf").addEventListener("input", e => { cfgState.prof = e.target.value.trim(); renderSummary(); });
   showStep(0, false);
 }
 function buildPkgSelect() {
@@ -2525,13 +2724,16 @@ function buildPkgSelect() {
   s.value = pkg;
 }
 const cfgLabel = (g, v) => t("cfg.opts." + g + "." + v);
+const CFG_KEEP = ["type", "design", "multi", "budget", "launch"];
 function cfgRows() {
   const s = cfgState, none = t("cfg.sum.none"), yn = b => t("cfg.sum." + (b ? "yes" : "no")), list = (g, a) => a.length ? a.map(v => cfgLabel(g, v)).join(", ") : none;
   return [["type", s.type ? cfgLabel("type", s.type) : none], ["pages", s.pages ? cfgLabel("pages", s.pages) : none], ["design", list("design", s.design)], ["features", list("features", s.features)], ["ecom", yn(s.ecom)],
     ["multi", s.multi ? (s.langs.length ? list("langs", s.langs) : yn(true)) : yn(false)], ["anim", s.anim ? cfgLabel("anim", s.anim) : none], ["integ", list("integ", s.integ)],
-    ["maint", s.maint ? cfgLabel("maint", s.maint) : none], ["budget", s.budget ? cfgLabel("budget", s.budget) : none], ["launch", s.flexible ? t("cfg.flexible") : (s.date || none)]].map(([g, v]) => [t("cfg.groups." + g), v]);
+    ["maint", s.maint ? cfgLabel("maint", s.maint) : none], ["budget", s.budget ? cfgLabel("budget", s.budget) : none], ["launch", s.flexible ? t("cfg.flexible") : (s.date || none)]].filter(([g]) => cfgKind() === "site" || CFG_KEEP.includes(g))
+    .concat(cfgKind() === "invite" ? [["event", s.event ? cfgLabel("event", s.event) : none], ["evdate", s.evdate || none], ["ifeat", list("ifeat", s.ifeat)]] : cfgKind() === "cv" ? [["prof", s.prof || none], ["cvfmt", s.cvfmt ? cfgLabel("cvfmt", s.cvfmt) : none]] : [])
+    .map(([g, v]) => [t("cfg.groups." + g), v]);
 }
-const cfgProgress = () => [cfgState.type, cfgState.pages, cfgState.budget].filter(Boolean).length / 3;
+const cfgProgress = () => [cfgState.type, cfgKind() === "site" ? cfgState.pages : cfgState.type, cfgState.budget].filter(Boolean).length / 3;
 function renderSummary() {
   const cp = cfgProgress();
   $("#cfgSum").innerHTML = `<h4>${esc(t("cfg.sum.title"))}</h4><div class="prog" role="progressbar" aria-label="${esc(t("cfg.sum.title"))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(cp * 100)}" style="--cp:${cp}"><i></i></div>
@@ -2541,7 +2743,9 @@ function renderSummary() {
 }
 function syncConfigUI() {
   const s = cfgState;
-  $$("#cfgForm [data-g]").forEach(b => { const g = b.dataset.g, v = b.dataset.v; b.setAttribute("aria-pressed", String(["design", "features", "integ", "langs"].includes(g) ? s[g].includes(v) : s[g] === v)); });
+  $$("#cfgForm [data-g]").forEach(b => { const g = b.dataset.g, v = b.dataset.v; b.setAttribute("aria-pressed", String(MULTI_G.includes(g) ? s[g].includes(v) : s[g] === v)); });
+  $("#cfgForm").dataset.kind = cfgKind();
+  $$("#cfgForm .sp").forEach(sp => { let n = 0; $$(".grp", sp).forEach(g => { const on = !g.dataset.only || g.dataset.only === cfgKind(); const em = $("h4 em", g); if (on && em) em.textContent = pad(++n); }); }); $("#cfgEvDate").value = s.evdate; if ($("#cfgProf").value.trim() !== s.prof) $("#cfgProf").value = s.prof;
   $$("#cfgForm .sw").forEach(b => b.setAttribute("aria-pressed", String(!!s[b.dataset.sw])));
   $("#langSub").classList.toggle("open", s.multi);
   $("[data-flex]").setAttribute("aria-pressed", String(s.flexible)); $("#cfgDate").value = s.date;
@@ -2550,7 +2754,7 @@ function syncConfigUI() {
 }
 function onCfgClick(e) {
   const o = e.target.closest("[data-g]"), sw = e.target.closest(".sw"), fl = e.target.closest("[data-flex]"), s = cfgState;
-  if (o) { const g = o.dataset.g, v = o.dataset.v; if (["design", "features", "integ", "langs"].includes(g)) { const a = s[g]; a.includes(v) ? a.splice(a.indexOf(v), 1) : a.push(v); } else s[g] = s[g] === v ? null : v; }
+  if (o) { const g = o.dataset.g, v = o.dataset.v; if (MULTI_G.includes(g)) { const a = s[g]; a.includes(v) ? a.splice(a.indexOf(v), 1) : a.push(v); } else s[g] = s[g] === v ? null : v; }
   else if (sw) { s[sw.dataset.sw] = !s[sw.dataset.sw]; if (sw.dataset.sw === "multi" && !s.multi) s.langs = []; }
   else if (fl) { s.flexible = !s.flexible; if (s.flexible) s.date = ""; }
   else return;
@@ -2572,7 +2776,8 @@ function showStep(n, anim = true) {
 }
 function stepValid() {
   const s = cfgState;
-  if (step === 0 && !(s.type && s.pages)) { $("#stepMsg").textContent = t("cfg.errStep1"); return false; }
+  if (step === 0 && !s.type) { $("#stepMsg").textContent = t(cfgKind() === "site" ? "cfg.errStep1" : "cfg.errStepSvc"); return false; }
+  if (step === 0 && cfgKind() === "site" && !s.pages) { $("#stepMsg").textContent = t("cfg.errStep1"); return false; }
   if (step === 2 && !s.budget) { $("#stepMsg").textContent = t("cfg.errStep3"); return false; }
   return true;
 }
@@ -2664,7 +2869,8 @@ async function onSubmit(ev) {
   const s = cfgState, payload = {
     kind: "configurator", name: f.elements.name.value.trim(), email: f.elements.email.value.trim(), phone: f.elements.phone.value.trim(), company: f.elements.company.value.trim(),
     message: f.elements.message.value.trim(), package: f.elements.pkg.value || null, project_ref: projectRef || null,
-    config: { type: s.type, pages: s.pages, design: s.design, features: s.features, ecommerce: s.ecom, multilingual: s.multi, languages: s.langs, animations: s.anim, integrations: s.integ, maintenance: s.maint, budget: s.budget, launch_date: s.date || null, launch_flexible: s.flexible },
+    config: { type: s.type, pages: s.pages, design: s.design, features: s.features, ecommerce: s.ecom, multilingual: s.multi, languages: s.langs, animations: s.anim, integrations: s.integ, maintenance: s.maint, budget: s.budget, launch_date: s.date || null, launch_flexible: s.flexible,
+      event_type: s.event, event_date: s.evdate || null, invite_features: s.ifeat, profession: s.prof || null, cv_format: s.cvfmt },
     language: lang, consent: true, source: "website-v2", page: location.href.split("#")[0], submitted_at: new Date().toISOString()
   };
   if (tsTok) payload["cf-turnstile-response"] = tsTok;
@@ -2760,9 +2966,10 @@ function syncLangQuery() {
 }
 
 /* ------------------------------ routing ------------------------------ */
-const SECTION_IDS = ["hero", "services", "work", "process", "pricing", "why", "faq", "configurator", "cta"];
+const SECTION_IDS = ["hero", "services", "work", "process", "pricing", "why", "faq", "configurator", "cta", "solutions", "collab", "results", "ba", "finder"];
 /* v3/v4: every menu item is its own page. Home = hero + services + work + contact cards (user request), About = Why VRM + FAQ, Start = configurator. */
-const PAGES = { home: ["hero", "services", "work", "cta"], services: ["services"], work: ["work"], process: ["process"], pricing: ["pricing"], about: ["why", "faq"], start: ["configurator"] };
+/* Services and Selected Work have their own pages, so Home no longer repeats them */
+const PAGES = { home: ["hero", "solutions", "collab", "results", "ba", "finder", "cta"], services: ["services"], work: ["work"], process: ["process"], pricing: ["pricing"], about: ["why", "faq"], start: ["configurator"] };
 const PAGE_NAV = { home: "home", services: "services", work: "work", process: "process", pricing: "pricing", about: "about", start: "cta" };
 const SEC_PAGE = {}; Object.entries(PAGES).forEach(([p, ids]) => ids.forEach(id => { SEC_PAGE[id] = p; }));
 const isPage = n => Object.prototype.hasOwnProperty.call(PAGES, n);
@@ -2774,7 +2981,6 @@ function setPage(n) {
   const ids = PAGES[n]; let first = true;
   $$("#v-home > section").forEach(sec => { const on = ids.includes(sec.id); sec.hidden = !on; sec.classList.toggle("pg-first", on && first && n !== "home"); if (on) first = false; });
   $("#v-home").dataset.page = n;
-  if (n === "home") { const rk = $(".lh-rocketwrap"); if (rk) rk.classList.remove("done"); }   /* replay the launch every time Home is shown */
   $$("[data-spy]").forEach(a => a.classList.toggle("on", a.dataset.spy === n));
 }
 let route = { name: "home", slug: null };
@@ -2832,14 +3038,15 @@ function renderRoute() {
   if (n === "service") {
     const i = SERVICES.findIndex(s => s.id === route.slug), s = SERVICES[i], ni = (i + 1) % SERVICES.length, nx = SERVICES[ni];
     document.title = t("svc.items." + i + ".t") + " — VRM"; updateHead(t("svc.lead2." + i));
-    const art = [BENTO_ART.web, BENTO_ART.landing, BENTO_ART.uiux, BENTO_ART.ecom, BENTO_ART.redesign, BENTO_ART.care][i]("d");
+    const art = BENTO_ART[s.id]("d");
     d.innerHTML = `<div class="page"><div class="container">
       ${crumbs(`<a href="#services" data-sec="services">${esc(t("nav.services"))}</a>`, t("svc.items." + i + ".t"))}
       <p class="eyebrow" style="margin-top:34px">${esc(t("sp.eyebrow"))} ${pad(i + 1)}</p>
       <h1 class="pg-h1" tabindex="-1" style="margin-top:20px">${esc(t("svc.items." + i + ".t"))}</h1><p class="pg-lead">${esc(t("svc.lead2." + i))}</p>
-      <div class="pg-grid"><div><p class="eyebrow">${esc(t("sp.included"))}</p>
+      <div class="pg-grid"><div><p class="eyebrow">${esc(t("svc.hdr.inc"))}</p>
         <ol class="incl">${t("svc.inc." + i).map((x, j) => `<li style="animation-delay:${j * .12}s"><b>${pad(j + 1)}</b><span>${esc(x)}</span></li>`).join("")}</ol>
-        <div class="pg-cta"><a class="btn btn-primary glow mag" href="#configurator" data-sec="configurator" data-track="cta_click" data-track-label="service_start_${s.id}"><span>${esc(t("sp.start"))}</span>${icon("arrow", "ic ic-arrow")}</a></div></div>
+        <div class="pg-x">${svcExtra(i)}</div>
+        <div class="pg-cta"><a class="btn btn-primary glow mag" href="#configurator" data-sec="configurator"${s.cfg ? ` data-cfgtype="${s.cfg}"` : ""} data-track="cta_click" data-track-label="service_start_${s.id}"><span>${esc(t("svc.cta." + i))}</span>${icon("arrow", "ic ic-arrow")}</a></div></div>
         <div class="big-art">${art}</div></div>
       <div class="pg-nav"><a class="btn btn-ghost" href="#services" data-sec="services">${icon("prev")}<span>${esc(t("sp.back"))}</span></a><a class="btn btn-ghost" href="#service-${nx.id}" data-route="service-${nx.id}"><span>${esc(t("sp.next"))}: ${esc(t("svc.items." + ni + ".t"))}</span>${icon("next")}</a></div></div></div>`;
   } else if (n === "project") {
@@ -2873,7 +3080,7 @@ function closeMenu() {}
 document.addEventListener("click", e => {
   const tr = e.target.closest("[data-track]"); if (tr) track(tr.dataset.track, { label: tr.dataset.trackLabel || "" });
   const nav = e.target.closest("a[data-route],a[data-sec],button[data-route],button[data-sec]");
-  if (nav) { e.preventDefault(); closeMenu(false); if (nav.dataset.route) { go(nav.dataset.route); return; } goSec(nav.dataset.sec, nav.dataset.pkg, nav.dataset.ref); return; }
+  if (nav) { e.preventDefault(); closeMenu(false); if (nav.dataset.cfgtype) cfgPick(nav.dataset.cfgtype); if (nav.dataset.route) { go(nav.dataset.route); return; } goSec(nav.dataset.sec, nav.dataset.pkg, nav.dataset.ref); return; }
   const lb = e.target.closest(".lang button"); if (lb) { setLang(lb.dataset.lang, { announce: true }); return; }
   const fc = e.target.closest("#filters .chip"); if (fc) { setFilter(fc.dataset.filter); return; }
   const vm = e.target.closest(".pc-vm"); if (vm) { toggleRows(vm.closest(".pc")); return; }
@@ -2904,6 +3111,9 @@ $("#dlgForm").addEventListener("submit", onDlgSubmit);
    fewer particles + lower resolution + 30fps on mobile/low-power, stops on reduced-motion. */
 const GLOW = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, "rgba(122,196,183,1)"); g.addColorStop(1, "rgba(11,43,38,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; })();
+/* theme: light-mode sprite (deep forest glow) — VRM-THEME */
+const GLOW_L = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(36,103,88,.9)"); g.addColorStop(1, "rgba(36,103,88,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; })();
 class Particles {
   constructor(cv, n) { this.cv = cv; this.ctx = cv.getContext("2d"); this.n = n; this.run = false; this.mx = -9999; this.my = -9999; this.ps = []; this.last = 0; this.resize(); new ResizeObserver(() => this.resize()).observe(cv); }
   resize() {
@@ -2916,11 +3126,12 @@ class Particles {
   }
   draw() {
     const c = this.ctx; c.clearRect(0, 0, this.w, this.h);
+    const lt = document.documentElement.dataset.theme === "light", SPR = lt ? GLOW_L : GLOW, RGB = lt ? "31,74,64" : "230,238,235"; /* VRM-THEME */
     for (const p of this.ps) {
       if (this.run) { p.y += p.v; p.x += p.dx; p.tw += .02; const dx = p.x - this.mx, dy = p.y - this.my, d2 = dx * dx + dy * dy; if (d2 < 14000) { const f = (1 - d2 / 14000) * 1.3; p.x += dx / Math.sqrt(d2 + 1) * f; p.y += dy / Math.sqrt(d2 + 1) * f; } if (p.y < -10) p.y = this.h + 10; if (p.x < -10) p.x = this.w + 10; if (p.x > this.w + 10) p.x = -10; }
       const a = p.a * (.65 + .35 * Math.sin(p.tw));
-      if (p.r > 1.2) { const s = p.r * 16; c.globalAlpha = a * .4; c.drawImage(GLOW, p.x - s / 2, p.y - s / 2, s, s); c.globalAlpha = 1; }
-      c.fillStyle = `rgba(230,238,235,${a})`; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.fill();
+      if (p.r > 1.2) { const s = p.r * 16; c.globalAlpha = a * .4; c.drawImage(SPR, p.x - s / 2, p.y - s / 2, s, s); c.globalAlpha = 1; }
+      c.fillStyle = `rgba(${RGB},${a})`; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.fill();
     }
   }
   loop(ts) {
@@ -2956,7 +3167,7 @@ document.addEventListener("pointerout", e => { const wv = e.target.closest && e.
 /* ------------------------------ scroll choreography ------------------------------ */
 const nav = $("#nav"), rise = $("#rise3d"), lhCopy = $(".lh-copy");
 let ticking = false;
-const SPY = { hero: "hero", services: "services", work: "work", process: "process", pricing: "pricing", why: "why", faq: "why", configurator: null, cta: null };
+const SPY = { hero: "hero", services: "services", work: "work", process: "process", pricing: "pricing", why: "why", faq: "why", configurator: null, cta: null, solutions: null, collab: null, results: null, ba: null, finder: null };
 function updateFx() {
   ticking = false;
   const y = scrollY, vh = innerHeight, rm = reduceMotion();
@@ -2964,7 +3175,7 @@ function updateFx() {
   if (!isPage(route.name)) return;
   const hp = clamp(y / vh);
   if (!rm) { lhCopy.style.transform = `translate3d(0,${(-hp * 70).toFixed(1)}px,0)`; lhCopy.style.opacity = (1 - clamp(hp * 1.25)).toFixed(3); }
-  updateGallery();
+
   /* configurator console rises into place in perspective */
   const rr = rise.getBoundingClientRect(), rp = clamp((vh * .85 - rr.top) / (vh * .45)), e = ease(rp), mob = innerWidth < 900;
   if (!rm && rp < .995) { rise.style.transform = `translate3d(0,${lerp(80, 0, e).toFixed(1)}px,0) rotateX(${lerp(mob ? 10 : 26, 0, e).toFixed(2)}deg) scale(${lerp(.92, 1, e).toFixed(4)})`; rise.style.opacity = lerp(.2, 1, clamp(rp * 1.7)).toFixed(3); }
@@ -2978,7 +3189,6 @@ document.addEventListener("visibilitychange", particlesState);
 mqReduce.addEventListener("change", () => { [PH, PP, PC].forEach(p => p && p.stop()); particlesState(); layoutGallery(); });
 /* v2: pause decorative CSS animations in sections that are off-screen */
 const fxIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("fx-paused", !e.isIntersecting)), { rootMargin: "120px 0px" });
-/* v2: after the launch animation the rocket is invisible; remove it so its flame stops animating */
 /* v25: service compositions - fit stage to card, run only while visible, subtle pointer parallax */
 const vzRO = new ResizeObserver(es => es.forEach(e => { const el = e.target, w = el.clientWidth, h = el.clientHeight; if (w && h) el.style.setProperty("--k", Math.min(w / 600, h / 240).toFixed(4)); }));
 const vzIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("vz-on", e.isIntersecting)), { rootMargin: "60px 0px" });
@@ -2998,7 +3208,6 @@ document.addEventListener("pointermove", e => {
   requestAnimationFrame(() => { v.style.setProperty("--mx", ((x - r.left) / r.width * 2 - 1).toFixed(3)); v.style.setProperty("--my", ((y - r.top) / r.height * 2 - 1).toFixed(3)); });
 }, { passive: true });
 document.addEventListener("pointerleave", () => { vzReset(vzCur); vzCur = null; }, true);
-$(".lh-rocketwrap").addEventListener("animationend", e => { if (e.animationName === "launch") e.currentTarget.classList.add("done"); });
 
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .14, rootMargin: "0px 0px -6% 0px" });
 const seenIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("seen"); } }), { threshold: .22 });

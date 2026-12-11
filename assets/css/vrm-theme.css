@@ -1,0 +1,43 @@
+/* =====================================================================
+   VRM — theme layer (switcher, transitions, light-mode refinements)
+   Colour values for both themes live in vrm-theme-tokens.css.
+   ===================================================================== */
+
+/* ---------- switcher ---------- */
+.thm{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--line);background:rgba(127,140,135,.06)}
+.thm-b{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--text-3);
+  transition:color .3s var(--ease),background-color .3s var(--ease),transform .3s var(--ease)}
+.thm-b svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s var(--ease),opacity .3s}
+.thm-b[data-theme-set="dark"] svg{transform:rotate(-12deg)}
+.thm-b:hover{color:var(--text)}
+.thm-b:hover svg{transform:rotate(18deg) scale(1.06)}
+.thm-b[data-theme-set="dark"]:hover svg{transform:rotate(-24deg) scale(1.06)}
+.thm-b[aria-pressed="true"]{color:var(--text);background:rgba(127,140,135,.16);box-shadow:inset 0 0 0 1px var(--line-2)}
+.thm-b[aria-pressed="true"] svg{transform:none}
+.thm-b:focus-visible{outline:2px solid var(--rim);outline-offset:2px}
+@media (max-width:719px){.thm-b{width:26px;height:26px}.thm-b svg{width:14px;height:14px}.nav-r{gap:8px!important}}
+
+/* ---------- switching animation ---------- */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+html.thm-swap body,html.thm-swap body *,html.thm-swap body *::before,html.thm-swap body *::after{
+  transition-property:background-color,color,border-color,box-shadow,fill,stroke,stop-color,outline-color,text-decoration-color!important;
+  transition-duration:.4s!important;transition-timing-function:cubic-bezier(.4,0,.2,1)!important;transition-delay:0s!important}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+/* ---------- portfolio protection: example sites keep their own look ---------- */
+:where(html[data-theme="light"]) :where(.rs,.mk,.mkw){color:#F2F4F3}
+
+/* ---------- light: inline colours in VRM's own illustrations (set by JS) ---------- */
+html[data-theme="light"] [style*="stroke:#7AC4B7"]:not(.rs *){stroke:#006358!important}
+html[data-theme="light"] [style*="fill:#1B574D"]:not(.rs *){fill:#A6C3BA!important}
+html[data-theme="light"] [style*="fill:#103A33"]:not(.rs *){fill:#D2DCD7!important}
+html[data-theme="light"] [style*="fill:#F2F4F3"]:not(.rs *){fill:#1E312A!important}
+html[data-theme="light"] [style*="background:rgba(176,237,227,.14)"]:not(.rs *){background:rgba(0,63,56,.14)!important}
+html[data-theme="light"] .zsw .chp[style*="#B0EDE3"]{background:#E0ECE6!important}
+html[data-theme="light"] .zsw .chp[style*="#6FC9BB"]{background:#A9CFC4!important}
+html[data-theme="light"] .zsw .chp[style*="#278C82"]{background:#5E978B!important}
+html[data-theme="light"] .zsw .chp[style*="#14514B"]{background:#2C6A5E!important}
+html[data-theme="light"] .zsw .chp[style*="#0C2926"]{background:#173A33!important}
+
+/* ---------- light: hero ---------- */
+html[data-theme="light"] .lh-title .ln>span{background-image:linear-gradient(180deg,#132520 0%,#1A3029 45%,#24433A 100%)}
