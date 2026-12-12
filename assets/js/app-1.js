@@ -12,7 +12,7 @@ const CONFIG = {
      Option A (simplest, no server): Formspree → leadProvider "formspree", leadEndpoint "https://formspree.io/f/XXXXXXX".
      Option B (own backend): leadProvider "json", leadEndpoint = URL of backend/worker.js (Cloudflare Worker) or any endpoint
        that accepts POST JSON and answers 2xx with optional { id }. */
-  leadEndpoint: "",
+  leadEndpoint: "/api/lead",
   leadProvider: "json",           /* "json" | "formspree" */
   leadTimeoutMs: 12000,
   /* Optional spam shield: Cloudflare Turnstile site key (public). Leave empty to use only honeypot + timing + rate limit.

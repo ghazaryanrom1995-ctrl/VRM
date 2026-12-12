@@ -2,3 +2,10 @@
 .github
 wrangler.jsonc
 .assetsignore
+worker.js
+schema.sql
+node_modules
+package.json
+package-lock.json
+.wrangler
+.dev.vars

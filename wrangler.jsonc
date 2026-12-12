@@ -1,8 +1,22 @@
 {
 	// Cloudflare Workers config: serves this static site (index.html + assets/)
+	// and handles POST /api/lead in worker.js (all other requests go straight to the static assets).
 	"name": "vrm",
+	"main": "worker.js",
 	"compatibility_date": "2026-12-01",
 	"assets": {
-		"directory": "."
+		"directory": ".",
+		"binding": "ASSETS",
+		"run_worker_first": ["/api/*"]
+	},
+	"d1_databases": [
+		{ "binding": "DB", "database_name": "vrm-leads", "database_id": "f691678b-a4a1-4f4e-b465-2af0e29ac531" }
+	],
+	"send_email": [
+		{ "name": "LEAD_MAIL" }
+	],
+	"vars": {
+		"LEAD_FROM": "leads@notify.vrm.am"
 	}
+	// Secrets (set in the dashboard or with `wrangler secret put`): LEAD_TO, IP_SALT, optional TURNSTILE_SECRET
 }
