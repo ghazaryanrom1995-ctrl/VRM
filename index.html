@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="hy">
 <head>
+<!-- Integrated add-ons (former vrm-edge: vrm-offer.js, vrm-pricing.js, vrm-mobile.js) now live in this repo. -->
+<script>(function(){try{if("scrollRestoration" in history)history.scrollRestoration="manual";var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var rl=(n&&n.type==="reload")||(performance.navigation&&performance.navigation.type===1);if(!rl)return;var h=location.hash,m=h.match(/-(en|ru|hy)$/)||h.match(/^#(en|ru|hy)$/);if(h)history.replaceState(null,"",location.pathname+location.search+(m?"#"+m[1]:""));var u=0,top=function(){if(!u)window.scrollTo(0,0)},st=function(){u=1};addEventListener("touchstart",st,{passive:true,once:true});addEventListener("wheel",st,{passive:true,once:true});addEventListener("keydown",st,{once:true});top();document.addEventListener("DOMContentLoaded",top);addEventListener("load",function(){top();setTimeout(top,60);setTimeout(top,300);setTimeout(top,900)});addEventListener("pageshow",top)}catch(e){}})();</script><style>html:has(#v-home[data-page="home"]:not([hidden])) #nav a[data-track-label="nav_start"]{display:none!important}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VRM — Թվային փորձառություններ, իրական ազդեցություն</title>
@@ -14,22 +16,22 @@
 <meta property="og:title" content="VRM — Թվային փորձառություններ, իրական ազդեցություն">
 <meta property="og:description" content="VRM — Value Results Mastery Պրեմիում թվային գործակալություն՝ անհատական կայքեր, լենդինգներ, UI/UX դիզայն և էլ. առևտուր։">
 <meta name="twitter:card" content="summary_large_image">
-<!-- v2 SEO/sharing. TODO(domain): replace every "your-domain.example" in this file (here + CONFIG.baseUrl) when the domain is known.
+<!-- v2 SEO/sharing. TODO(domain): replace every "vrm.am" in this file (here + CONFIG.baseUrl) when the domain is known.
      Crawlers of Facebook/Telegram/LinkedIn do NOT run JS, so these tags must be correct in the static HTML. JS keeps them in sync per language/route. -->
-<link rel="canonical" href="https://your-domain.example/">
-<link rel="alternate" hreflang="hy" href="https://your-domain.example/">
-<link rel="alternate" hreflang="en" href="https://your-domain.example/?lang=en">
-<link rel="alternate" hreflang="ru" href="https://your-domain.example/?lang=ru">
-<link rel="alternate" hreflang="x-default" href="https://your-domain.example/">
-<meta property="og:url" content="https://your-domain.example/">
+<link rel="canonical" href="https://vrm.am/">
+<link rel="alternate" hreflang="hy" href="https://vrm.am/">
+<link rel="alternate" hreflang="en" href="https://vrm.am/?lang=en">
+<link rel="alternate" hreflang="ru" href="https://vrm.am/?lang=ru">
+<link rel="alternate" hreflang="x-default" href="https://vrm.am/">
+<meta property="og:url" content="https://vrm.am/">
 <meta property="og:locale" content="hy_AM">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="ru_RU">
 <!-- TODO(og-image): upload a 1200x630 JPG/PNG as /og-image.jpg (placeholder path, file does not exist yet). -->
-<meta property="og:image" content="https://your-domain.example/og-image.jpg">
+<meta property="og:image" content="https://vrm.am/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:image" content="https://your-domain.example/og-image.jpg">
+<meta name="twitter:image" content="https://vrm.am/og-image.jpg">
 <!-- Favicon: PLACEHOLDER inline SVG ("V" in brand colours). Swap for the real logo files later:
      <link rel="icon" href="/favicon.svg" type="image/svg+xml"> <link rel="apple-touch-icon" href="/apple-touch-icon.png"> (180x180) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B2B26'/%3E%3Cpath d='M17 18h8l7 20 7-20h8L36 47h-8z' fill='%23F2F4F3'/%3E%3C/svg%3E">
@@ -48,6 +50,9 @@
 <link rel="stylesheet" href="assets/css/vrm-grid.css"><!-- VRM-GRID (experiment) -->
 <link rel="stylesheet" href="assets/css/vrm-svc.css"><!-- VRM-SVC8 (experiment) -->
 <link rel="stylesheet" href="assets/css/vrm-home2.css"><!-- VRM-HOME7 (experiment) -->
+<link rel="stylesheet" href="assets/css/offer.css">
+<link rel="stylesheet" href="assets/css/mobile.css">
+<link rel="stylesheet" href="assets/css/pricing.css">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -392,9 +397,15 @@
 
 <script src="assets/js/app-1.js"></script>
 <script src="assets/js/vrm-theme.js"></script><!-- VRM-THEME -->
-<script src="assets/js/vrm-home2.js"></script><!-- VRM-HOME7 (experiment) -->
-<script src="assets/js/vrm-overrides.js"></script><script src="assets/js/vrm-apply.js"></script><!-- VRM-ADMIN overrides -->
+<script src="assets/js/vrm-home2.js"></script>
+<script src="assets/js/offer-i18n.js"></script>
+<script src="assets/js/offer.js"></script><!-- VRM-HOME7 (experiment) -->
+<script src="assets/js/vrm-overrides.js"></script><script src="assets/js/vrm-apply.js"></script>
+<script src="assets/js/pricing-config.js"></script>
+<script src="assets/js/pricing-i18n.js"></script>
+<script src="assets/js/pricing.js"></script><!-- VRM-ADMIN overrides -->
 <!-- Cloudflare Web Analytics -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e206834f37714d26b6bb88159d119272"}'></script>
+<script src="assets/js/mobile.js" defer></script>
 </body>
 </html>

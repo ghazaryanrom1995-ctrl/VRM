@@ -7,7 +7,7 @@ const CONFIG = {
   defaultLang: "hy",
   langs: ["hy", "en", "ru"],
   storage: { lang: "vrm3-lang", consent: "vrm3-consent", leads: "vrm3-leads-preview" },
-  baseUrl: "https://your-domain.example",
+  baseUrl: "https://vrm.am",
   /* Lead workflow (v2). Empty leadEndpoint = PREVIEW MODE: inquiries are validated, then stored only in this browser.
      Option A (simplest, no server): Formspree → leadProvider "formspree", leadEndpoint "https://formspree.io/f/XXXXXXX".
      Option B (own backend): leadProvider "json", leadEndpoint = URL of backend/worker.js (Cloudflare Worker) or any endpoint
@@ -21,8 +21,8 @@ const CONFIG = {
   /* Sharing image, relative to baseUrl (1200x630). TODO(og-image): file does not exist yet. */
   ogImage: "/og-image.jpg",
   /* Google Analytics 4: set a Measurement ID (G-XXXXXXXXXX). Loads only after cookie consent. */
-  ga4Id: "",
-  contact: { email: "", phone: "", instagram: "https://instagram.com/vrm.webstudio", instagramHandle: "@vrm.webstudio", linkedin: "" }
+  ga4Id: "G-P7TKG60B6X",
+  contact: { email: "info@vrm.am", phone: "", instagram: "https://instagram.com/vrm.webstudio", instagramHandle: "@vrm.webstudio", linkedin: "" }
 };
 
 
