@@ -244,5 +244,6 @@
   try { if (typeof buildFooter === "function") buildFooter(); } catch (_) { /* ignore */ }
   new MutationObserver(() => { refresh(); try { buildFooter(); } catch (_) { /* ignore */ } }).observe(D.documentElement, { attributes: true, attributeFilter: ["lang"] });
   window.addEventListener("hashchange", () => setTimeout(pageH1, 0));
+  if (typeof window.showRoute === "function") { const _sr = window.showRoute; window.showRoute = function () { const r = _sr.apply(this, arguments); try { pageH1(); } catch (_) { /* ignore */ } return r; }; }
   D.addEventListener("click", e => { if (e.target.closest("[data-route],[data-sec]")) setTimeout(pageH1, 50); });
 })();

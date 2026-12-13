@@ -81,3 +81,6 @@ html[data-theme=light] .cm-ic.is-ig{color:#0b1512}
 .v3-case-s li>span:last-child{color:var(--text-2);font-size:14px;line-height:1.55}
 .v3-case-n{font:700 13px/1 var(--f-head,inherit);letter-spacing:.12em;color:var(--vc30,#A8DED3)}
 .v3-case-a{display:flex;flex-wrap:wrap;gap:10px}
+.foot .lbl,.pv-url{color:var(--text-2)}
+html[data-theme=light] .nav .lang button:not([aria-pressed="true"]){color:#4a5551!important}
+.foot h2.fh{margin:0 0 18px;font:600 11px/1 var(--f-body);letter-spacing:.24em;text-transform:uppercase;color:var(--text-2)}

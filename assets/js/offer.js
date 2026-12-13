@@ -304,7 +304,7 @@
     if (!why) return;
     const s1 = fpvSection(), s2 = indSection();
     why.after(s1); s1.after(s2);
-    [s1, s2].forEach(s => { s.hidden = why.hidden; });
+    [s1, s2].forEach(s => { s.hidden = !(typeof route === "object" && route && route.name === "free"); });
     /* routing: page "free" = free preview → industries */
     /* own page "free" (Free mockup): free preview → industries */
     if (!PAGES.free) PAGES.free = [];
@@ -332,7 +332,11 @@
     observe(D);
 
     /* if the page loaded on #about with a section hint, keep router behaviour */
-    if (/^#?fpv|^#?(about)?-?fpv/.test(location.hash.replace("#", ""))) setTimeout(() => goSec("fpv"), 400);
+    /* deep links: #free, #fpv, #industries (the router ran before these sections existed) */
+    const hn = location.hash.replace("#", "").split("-")[0];
+    if (hn === "free" || hn === "fpv" || hn === "industries") {
+      try { showRoute("free", null, { scroll: true }); if (hn !== "free") setTimeout(() => goSec(hn), 400); } catch (e) { /* ignore */ }
+    }
   }
 
   /* ---------- 9. events ---------- */

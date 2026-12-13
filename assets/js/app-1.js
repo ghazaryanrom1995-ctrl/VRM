@@ -2806,10 +2806,10 @@ function buildFooter() {
 
 /* ------------------------------ i18n ------------------------------ */
 function applyI18n(root = document) {
-  $$("[data-i18n]", root).forEach(el => { const v = t(el.dataset.i18n); if (typeof v === "string") el.textContent = v; });
+  $$("[data-i18n]", root).forEach(el => { const v = t(el.dataset.i18n); if (typeof v === "string" && el.textContent !== v) el.textContent = v; });   /* unchanged text is not repainted */
   $$("[data-i18n-aria]", root).forEach(el => { const v = t(el.dataset.i18nAria); if (typeof v === "string") el.setAttribute("aria-label", v); });
   $$("[data-i18n-words]", root).forEach(el => { const a = t(el.dataset.i18nWords); if (Array.isArray(a)) { let n = 0; el.innerHTML = a.map(l => `<span class="hl">${l.split(" ").map(w => `<span class="w" style="--i:${n++}">${esc(w)}</span>`).join(" ")}</span>`).join(""); } });
-  $$("[data-i18n-lines]", root).forEach(el => { const a = t(el.dataset.i18nLines); if (Array.isArray(a)) el.innerHTML = a.map((l, i) => `<span class="ln" style="--i:${i}"><span>${esc(l)}</span></span>`).join(""); });
+  $$("[data-i18n-lines]", root).forEach(el => { const a = t(el.dataset.i18nLines); if (Array.isArray(a)) { const h = a.map((l, i) => `<span class="ln" style="--i:${i}"><span>${esc(l)}</span></span>`).join(""); if (el.innerHTML !== h) el.innerHTML = h; } });
 }
 function setLang(l, { write = true, announce = false } = {}) {
   if (!CONFIG.langs.includes(l)) l = CONFIG.defaultLang;
@@ -2849,7 +2849,7 @@ function syncLangQuery() {
 }
 
 /* ------------------------------ routing ------------------------------ */
-const SECTION_IDS = ["hero", "services", "work", "process", "pricing", "why", "faq", "configurator", "cta", "solutions", "collab", "results", "ba", "finder"];
+const SECTION_IDS = ["hero", "services", "work", "process", "pricing", "why", "faq", "configurator", "cta", "solutions", "collab", "results", "ba", "finder", "fpv", "industries"];
 /* v3/v4: every menu item is its own page. Home = hero + services + work + contact cards (user request), About = Why VRM + FAQ, Start = configurator. */
 /* Services and Selected Work have their own pages, so Home no longer repeats them */
 const PAGES = { home: ["hero", "solutions", "collab", "results", "ba", "finder", "cta"], services: ["services"], work: ["work"], process: ["process"], pricing: ["pricing"], free: [], about: ["why", "faq"], start: ["configurator"] };
@@ -2877,7 +2877,7 @@ function parseHash() {
   if (isPage(name) || name === "privacy" || name === "terms") return { name, lang: l };
   if (name === "service" && SERVICES.some(s => s.id === slug)) return { name, slug, lang: l };
   if (name === "project" && PROJECTS.some(p => p.id === slug)) return { name, slug, lang: l };
-  if (SECTION_IDS.includes(name)) return { name: SEC_PAGE[name] || "home", section: PAGES[SEC_PAGE[name]][0] === name ? null : name, lang: l };
+  if (SECTION_IDS.includes(name)) { const pg = SEC_PAGE[name] || "home"; return { name: pg, section: (PAGES[pg] || [])[0] === name ? null : name, lang: l }; }
   return null;
 }
 function writeHash(replace) { const h = "#" + hashFor(route.name, route.slug); if (location.hash === h) return; try { replace ? history.replaceState(null, "", h) : (location.hash = h); } catch (e) { try { location.hash = h; } catch (_) { /* not writable */ } } }
