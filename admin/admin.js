@@ -1,0 +1,282 @@
+/* VRM admin panel — leads, texts, prices, history. Talks to /api/admin/* (same origin, session cookie). */
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const LANGS = ["hy", "en", "ru"], LANG_N = { hy: "Հայերեն", en: "English", ru: "Русский" };
+  const STATUS = { new: "Նոր", in_progress: "Աշխատանքում", done: "Ավարտված", spam: "Սպամ" };
+  const KIND = { configurator: "Կոնֆիգուրատոր", contact: "Արագ հաղորդագրություն", free_design_preview: "72ժ անվճար preview" };
+
+  async function api(path, opts = {}) {
+    const init = { method: opts.method || "GET", credentials: "same-origin", headers: {} };
+    if (opts.body !== undefined) { init.headers["content-type"] = "application/json"; init.body = JSON.stringify(opts.body); }
+    if (init.method !== "GET") init.headers["x-vrm-admin"] = "1";
+    const r = await fetch("/api/admin" + path, init);
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && path !== "/login") { showLogin(); throw new Error("auth"); }
+    if (!r.ok || j.ok === false) { const e = new Error(j.error || "http " + r.status); e.status = r.status; throw e; }
+    return j;
+  }
+  let toastT;
+  function toast(msg, bad = false) { const t = $("#toast"); t.innerHTML = msg; t.classList.toggle("bad", bad); t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), bad ? 7000 : 5000); }
+  const fmtDate = iso => { try { return new Date(iso).toLocaleString("hy-AM", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return iso; } };
+
+  /* ---------------- auth ---------------- */
+  function showLogin() { $("#app").hidden = true; $("#login").hidden = false; $("#pw").focus(); }
+  $("#loginForm").addEventListener("submit", async e => {
+    e.preventDefault(); $("#loginErr").textContent = "";
+    try { await api("/login", { method: "POST", body: { password: $("#pw").value } }); $("#pw").value = ""; start(); }
+    catch (err) { $("#loginErr").textContent = err.status === 429 ? "Չափազանց շատ փորձեր։ Փորձեք 15 րոպեից։" : "Սխալ գաղտնաբառ։"; }
+  });
+  $("#logout").addEventListener("click", async () => { if (dirtyCount() && !confirm("Չպահպանված փոփոխությունները կկորչեն։ Դուրս գա՞լ։")) return; await api("/logout", { method: "POST", body: {} }).catch(() => {}); location.reload(); });
+
+  let ME = { github: false };
+  async function start() {
+    try { ME = await api("/me"); } catch (e) { return; }
+    $("#login").hidden = true; $("#app").hidden = false;
+    $("#ghStatus").innerHTML = ME.github ? `Միացված է՝ <b>${esc(ME.repo)}</b>։ Տեքստերի և գների փոփոխությունները պահվում են GitHub-ում և հրապարակվում են ավտոմատ։`
+      : `<span style="color:var(--warn)">GitHub-ը միացված չէ</span>․ տեքստերը և գները կարելի է դիտել, բայց պահպանելու համար անհրաժեշտ է <code>GITHUB_TOKEN</code> գաղտնի արժեքը Cloudflare-ում։`;
+    loadLeads(); tab(location.hash.slice(1) || "leads");
+  }
+
+  /* ---------------- tabs ---------------- */
+  function tab(name) {
+    if (!$("#pane-" + name)) name = "leads";
+    $$(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+    $$(".pane").forEach(p => p.hidden = p.id !== "pane-" + name);
+    history.replaceState(null, "", "#" + name);
+    if (name === "texts" || name === "prices") loadContent();
+    if (name === "history") loadHistory();
+    syncSaveBar();
+  }
+  $(".tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) tab(b.dataset.tab); });
+
+  /* ================= LEADS ================= */
+  let leadFilter = "", leadQ = "", leadSel = null, searchT;
+  async function loadLeads() {
+    const qs = new URLSearchParams(); if (leadFilter) qs.set("status", leadFilter); if (leadQ) qs.set("q", leadQ);
+    let d; try { d = await api("/leads?" + qs); } catch (e) { if (e.message !== "auth") toast("Հայտերը չհաջողվեց բեռնել։", true); return; }
+    const c = d.counts || {}, all = Object.values(c).reduce((a, b) => a + b, 0);
+    $("#newCount").textContent = c.new || "";
+    $("#statusChips").innerHTML = [["", "Բոլորը", all], ...Object.entries(STATUS).map(([k, v]) => [k, v, c[k] || 0])]
+      .map(([k, v, n]) => `<button data-st="${k}" aria-pressed="${k === leadFilter}">${esc(v)} · ${n}</button>`).join("");
+    const tb = $("#leadsTbl tbody");
+    tb.innerHTML = d.leads.map(l => `<tr data-id="${esc(l.id)}" class="${l.id === leadSel ? "sel" : ""}"><td>${esc(fmtDate(l.created_at))}<br><small>${esc(l.id)}</small></td>
+      <td>${esc(l.name)}${l.company ? `<br><small>${esc(l.company)}</small>` : ""}</td><td>${esc(KIND[l.kind] || l.kind)}</td>
+      <td>${esc(l.email || "")}${l.phone ? `<br><small>${esc(l.phone)}</small>` : ""}</td><td><span class="st ${esc(l.status)}">${esc(STATUS[l.status] || l.status)}</span>${l.notes ? " 📝" : ""}</td></tr>`).join("");
+    $("#leadsEmpty").hidden = d.leads.length > 0;
+  }
+  $("#statusChips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; leadFilter = b.dataset.st; loadLeads(); });
+  $("#leadSearch").addEventListener("input", e => { clearTimeout(searchT); searchT = setTimeout(() => { leadQ = e.target.value.trim(); loadLeads(); }, 300); });
+  $("#leadsTbl tbody").addEventListener("click", e => { const tr = e.target.closest("tr[data-id]"); if (tr) openLead(tr.dataset.id); });
+
+  async function openLead(id) {
+    leadSel = id; $$("#leadsTbl tr").forEach(r => r.classList.toggle("sel", r.dataset.id === id));
+    let d; try { d = await api("/leads/" + encodeURIComponent(id)); } catch (e) { return; }
+    const l = d.lead, p = d.payload || {}, box = $("#leadDetail");
+    const cfg = p.config ? Object.entries(p.config).filter(([, v]) => v !== null && v !== "" && v !== false && !(Array.isArray(v) && !v.length)) : [];
+    box.innerHTML = `<button class="btn ghost x" id="closeLead">✕</button><h3>${esc(l.name)}</h3><small class="muted">${esc(l.id)} · ${esc(fmtDate(l.created_at))}</small>
+      <dl><dt>Տեսակ</dt><dd>${esc(KIND[l.kind] || l.kind)}</dd>
+      ${l.email ? `<dt>Email</dt><dd><a class="link" href="mailto:${esc(l.email)}?subject=${encodeURIComponent("VRM · " + l.id)}">${esc(l.email)}</a></dd>` : ""}
+      ${l.phone ? `<dt>Հեռախոս</dt><dd><a class="link" href="tel:${esc(l.phone.replace(/\s/g, ""))}">${esc(l.phone)}</a></dd>` : ""}
+      ${l.company ? `<dt>Ընկերություն</dt><dd>${esc(l.company)}</dd>` : ""}
+      ${p.industry_label ? `<dt>Ոլորտ</dt><dd>${esc(p.industry_label)}</dd>` : ""}
+      ${p.package ? `<dt>Փաթեթ</dt><dd>${esc(p.package)}</dd>` : ""}
+      <dt>Լեզու</dt><dd>${esc(l.language || "")}</dd><dt>Էջ</dt><dd>${esc(l.page || "")}</dd>
+      <dt>Email ծանուցում</dt><dd>${esc(l.mail_status || "")}</dd></dl>
+      ${p.message ? `<b>Հաղորդագրություն</b><pre>${esc(p.message)}</pre>` : ""}
+      ${cfg.length ? `<b>Կոնֆիգուրատոր</b><pre>${esc(cfg.map(([k, v]) => k + ": " + (Array.isArray(v) ? v.join(", ") : v)).join("\n"))}</pre>` : ""}
+      ${p.summary ? `<details><summary class="muted">Ամփոփում կայքից</summary><pre>${esc(p.summary)}</pre></details>` : ""}
+      <label class="muted" for="leadStatus">Կարգավիճակ</label>
+      <select id="leadStatus">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === l.status ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>
+      <label class="muted" for="leadNotes" style="display:block;margin-top:12px">Նշումներ</label>
+      <textarea id="leadNotes" rows="4" maxlength="5000">${esc(l.notes || "")}</textarea>
+      <div class="row"><button class="btn primary" id="saveLead">Պահպանել</button>${l.updated_at ? `<small class="muted">Թարմացված՝ ${esc(fmtDate(l.updated_at))}</small>` : ""}</div>`;
+    box.hidden = false; $(".leads-wrap").classList.add("open");
+    $("#closeLead").onclick = () => { box.hidden = true; leadSel = null; $(".leads-wrap").classList.remove("open"); $$("#leadsTbl tr").forEach(r => r.classList.remove("sel")); };
+    $("#saveLead").onclick = async () => {
+      try { await api("/leads/" + encodeURIComponent(id), { method: "PATCH", body: { status: $("#leadStatus").value, notes: $("#leadNotes").value } }); toast("Պահպանված է։"); loadLeads(); openLead(id); }
+      catch (e) { if (e.message !== "auth") toast("Չհաջողվեց պահպանել։", true); }
+    };
+  }
+  setInterval(() => { if (!$("#app").hidden && !$("#pane-leads").hidden) loadLeads(); }, 60000);
+
+  /* ================= CONTENT (texts + prices) ================= */
+  let BASE = null, CUR = null, SHA = null, DRAFT = null, contentLoading = null;
+  const blank = () => ({ version: 0, i18n: { hy: {}, en: {}, ru: {} }, ct: { hy: {}, en: {}, ru: {} }, calc: {} });
+  const clone = v => JSON.parse(JSON.stringify(v));
+
+  function probe() {   /* the real site in a hidden frame gives the built-in texts and prices (VRM_BASE) */
+    return new Promise((ok, no) => {
+      const f = $("#probe"); let n = 0;
+      f.src = "/?vrm-probe=1&t=" + Date.now();
+      const iv = setInterval(() => {
+        try { const w = f.contentWindow; if (w && w.VRM_BASE) { clearInterval(iv); ok(clone(w.VRM_BASE)); f.src = "about:blank"; return; } } catch (e) { /* not ready */ }
+        if (++n > 150) { clearInterval(iv); no(new Error("probe")); }
+      }, 200);
+    });
+  }
+  function loadContent(force) {
+    if (contentLoading && !force) return contentLoading;
+    contentLoading = (async () => {
+      try {
+        const [b, c] = await Promise.all([BASE && !force ? BASE : probe(), api("/content")]);
+        BASE = b; CUR = Object.assign(blank(), c.overrides || {}); SHA = c.sha; DRAFT = clone(CUR);
+        buildGroups(); renderPrices(); syncSaveBar();
+      } catch (e) { if (e.message !== "auth") { $("#fieldList").innerHTML = `<p class="err">Տեքստերը չհաջողվեց բեռնել (${esc(e.message)})։ Թարմացրեք էջը։</p>`; } contentLoading = null; }
+    })();
+    return contentLoading;
+  }
+
+  /* flatten one language: string leaves and string arrays become editable fields */
+  function flatten(obj, pre = "", out = {}) {
+    if (typeof obj === "string") { out[pre] = obj; return out; }
+    if (Array.isArray(obj)) {
+      if (obj.every(x => typeof x === "string")) { out[pre] = obj; return out; }
+      obj.forEach((v, i) => flatten(v, pre ? pre + "." + i : String(i), out)); return out;
+    }
+    if (obj && typeof obj === "object") Object.entries(obj).forEach(([k, v]) => flatten(v, pre ? pre + "." + k : k, out));
+    return out;
+  }
+  const GROUP_NAMES = {
+    hero: "Գլխավոր էջ · Hero", h7: "Գլխավոր էջ · բաժիններ", svc: "Ծառայություններ", sp: "Ծառայության էջ", price: "Փաթեթներ",
+    work: "Աշխատանքներ", proj: "Նախագծերի էջեր", proc: "Գործընթաց", why: "Ինչու VRM", faq: "Հաճախ տրվող հարցեր", cta: "Վերջնական կոչ (CTA)",
+    comm: "Համայնք / կապ", cfg: "Կոնֆիգուրատոր", form: "Ձևեր", dlg: "Արագ հաղորդագրություն", foot: "Footer", nav: "Մենյու", meta: "SEO (որոնողական համակարգեր)",
+    fo: "72ժ անվճար preview / ոլորտներ", legal: "Իրավական էջեր", cookie: "Cookie պատուհան", a11y: "Հասանելիություն", ct: "Գների հաշվիչ · տեքստեր"
+  };
+  let FIELDS = [], curGroup = "hero";
+  function buildGroups() {
+    const per = {}; LANGS.forEach(l => { per[l] = flatten(BASE.i18n[l] || {}); per["ct-" + l] = flatten(BASE.ct[l] || {}); });
+    const keys = new Set([...Object.keys(per.hy), ...Object.keys(per.en), ...Object.keys(per.ru)]);
+    FIELDS = [...keys].map(k => ({ root: "i18n", path: k, group: k.split(".")[0], base: Object.fromEntries(LANGS.map(l => [l, per[l][k]])) }));
+    const ck = new Set([...Object.keys(per["ct-hy"]), ...Object.keys(per["ct-en"])]);
+    FIELDS = FIELDS.concat([...ck].map(k => ({ root: "ct", path: k, group: "ct", base: Object.fromEntries(LANGS.map(l => [l, per["ct-" + l][k]])) })));
+    const groups = [...new Set(FIELDS.map(f => f.group))].sort((a, b) => (GROUP_NAMES[a] ? 0 : 1) - (GROUP_NAMES[b] ? 0 : 1) || Object.keys(GROUP_NAMES).indexOf(a) - Object.keys(GROUP_NAMES).indexOf(b) || a.localeCompare(b));
+    if (!groups.includes(curGroup)) curGroup = groups[0];
+    $("#groupList").innerHTML = groups.map(g => { const n = FIELDS.filter(f => f.group === g && isOvr(DRAFT, f)).length;
+      return `<li><button data-g="${esc(g)}" aria-current="${g === curGroup}">${esc(GROUP_NAMES[g] || g)}${n ? `<i>${n}</i>` : ""}</button></li>`; }).join("");
+    renderFields();
+  }
+  const ovrVal = (o, f, l) => ((o[f.root] || {})[l] || {})[f.path];
+  const isOvr = (o, f) => LANGS.some(l => ovrVal(o, f, l) !== undefined);
+  const curVal = (f, l) => { const v = ovrVal(DRAFT, f, l); return v !== undefined ? v : f.base[l]; };
+  const asText = v => Array.isArray(v) ? v.join("\n") : (v == null ? "" : v);
+
+  function renderFields() {
+    const q = $("#textSearch").value.trim().toLowerCase();
+    const list = q ? FIELDS.filter(f => f.path.toLowerCase().includes(q) || LANGS.some(l => asText(curVal(f, l)).toLowerCase().includes(q))).slice(0, 200)
+      : FIELDS.filter(f => f.group === curGroup);
+    $$("#groupList button").forEach(b => b.setAttribute("aria-current", String(!q && b.dataset.g === curGroup)));
+    $("#fieldList").innerHTML = list.length ? list.map(f => {
+      const id = f.root + ":" + f.path, arr = LANGS.some(l => Array.isArray(f.base[l])), ovr = isOvr(DRAFT, f), dirty = fieldDirty(f);
+      return `<div class="fld${ovr ? " ovr" : ""}${dirty ? " dirty" : ""}" data-id="${esc(id)}"><div class="fld-h"><span>${esc(f.path)}</span>${ovr ? '<span class="tag">փոփոխված</span>' : ""}${ovr ? '<button class="reset" type="button">Վերադարձնել սկզբնականը</button>' : ""}</div>
+        <div class="langs">${LANGS.map(l => { const v = asText(curVal(f, l)), rows = Math.min(8, Math.max(arr ? 2 : 1, Math.ceil(v.length / 52), v.split("\n").length));
+          return `<label>${LANG_N[l]}<textarea data-l="${l}" rows="${rows}" ${f.base[l] === undefined ? "disabled" : ""}>${esc(v)}</textarea></label>`; }).join("")}</div>
+        ${arr ? '<p class="hint">Յուրաքանչյուր տող՝ առանձին տող/կետ։</p>' : ""}</div>`;
+    }).join("") : `<p class="muted">Ոչինչ չի գտնվել։</p>`;
+  }
+  $("#groupList").addEventListener("click", e => { const b = e.target.closest("button[data-g]"); if (!b) return; curGroup = b.dataset.g; $("#textSearch").value = ""; renderFields(); window.scrollTo({ top: 0 }); });
+  let tsT; $("#textSearch").addEventListener("input", () => { clearTimeout(tsT); tsT = setTimeout(renderFields, 250); });
+  const fieldOf = el => { const id = el.closest(".fld").dataset.id, [root, ...p] = id.split(":"); return FIELDS.find(f => f.root === root && f.path === p.join(":")); };
+  $("#fieldList").addEventListener("input", e => {
+    const ta = e.target.closest("textarea[data-l]"); if (!ta) return;
+    const f = fieldOf(ta), l = ta.dataset.l, base = f.base[l];
+    const val = Array.isArray(base) ? ta.value.split("\n").map(s => s.trim()).filter(Boolean) : ta.value;
+    const same = JSON.stringify(val) === JSON.stringify(base);
+    DRAFT[f.root][l] = DRAFT[f.root][l] || {};
+    if (same) delete DRAFT[f.root][l][f.path]; else DRAFT[f.root][l][f.path] = val;
+    const box = ta.closest(".fld"); box.classList.toggle("dirty", fieldDirty(f)); box.classList.toggle("ovr", isOvr(DRAFT, f));
+    syncSaveBar();
+  });
+  $("#fieldList").addEventListener("click", e => {
+    if (!e.target.closest(".reset")) return;
+    const f = fieldOf(e.target); LANGS.forEach(l => { if (DRAFT[f.root][l]) delete DRAFT[f.root][l][f.path]; });
+    renderFields(); syncSaveBar();
+  });
+  const fieldDirty = f => LANGS.some(l => JSON.stringify(ovrVal(DRAFT, f, l)) !== JSON.stringify(ovrVal(CUR, f, l)));
+
+  /* ---------------- prices ---------------- */
+  const PRICE_GROUPS = [
+    ["type", "Նախագծի տեսակի բազային գին", "types"], ["inc", "Բազային գնի մեջ ներառված էջեր (հատ)", "types"], ["page", "Ամեն լրացուցիչ էջ"],
+    ["design", "Դիզայնի մակարդակ (հավելավճար)", "designs"], ["anim", "Անիմացիա (հավելավճար)", "anims"], ["feat", "Ֆունկցիաներ (հավելավճար)", "feats"],
+    ["lang", "Ամեն լրացուցիչ լեզու"], ["maint", "Սպասարկում (ամսական)", "maints"], ["spread", "Գնային միջակայքի գործակիցներ (ստորին / վերին)"]
+  ];
+  function renderPrices() {
+    if (!BASE) return;
+    const C = BASE.calc, L = (BASE.ct.hy || {}), cur = C.cur || "$";
+    $("#priceList").innerHTML = PRICE_GROUPS.map(([k, title, labels]) => {
+      const v = C[k]; if (v === undefined) return "";
+      const rows = typeof v === "number" ? [[k, title]] : Object.keys(v).map(sub => [k + "." + sub, k === "spread" ? (sub === "0" ? "Ստորին" : "Վերին") : ((L[labels] || {})[sub] || sub)]);
+      return `<div class="pgroup"><h3>${esc(title)}</h3>${rows.map(([p, lab]) => {
+        const base = p.split(".").reduce((o, x) => o[x], C), ov = DRAFT.calc[p], val = ov !== undefined ? ov : base, unit = k === "inc" ? "էջ" : k === "spread" ? "×" : cur;
+        return `<div class="prow${ov !== undefined ? " ovr" : ""}${JSON.stringify(ov) !== JSON.stringify(CUR.calc[p]) ? " dirty" : ""}" data-p="${esc(p)}"><span>${esc(typeof lab === "string" ? lab : p)}</span>
+          <input type="number" min="0" step="${k === "spread" ? "0.01" : "1"}" value="${esc(val)}" aria-label="${esc(lab)}"><span class="def">${unit} · սկզբնական՝ ${esc(base)}</span></div>`;
+      }).join("")}</div>`;
+    }).join("");
+  }
+  $("#priceList").addEventListener("input", e => {
+    const row = e.target.closest(".prow"); if (!row) return;
+    const p = row.dataset.p, base = p.split(".").reduce((o, x) => o[x], BASE.calc), n = Number(e.target.value);
+    if (e.target.value === "" || !isFinite(n) || n === base) delete DRAFT.calc[p]; else DRAFT.calc[p] = n;
+    row.classList.toggle("ovr", DRAFT.calc[p] !== undefined); row.classList.toggle("dirty", JSON.stringify(DRAFT.calc[p]) !== JSON.stringify(CUR.calc[p]));
+    syncSaveBar();
+  });
+
+  /* ---------------- save / publish ---------------- */
+  function dirtyCount() {
+    if (!DRAFT) return 0; let n = 0;
+    for (const root of ["i18n", "ct"]) for (const l of LANGS) { const a = DRAFT[root][l] || {}, b = CUR[root][l] || {};
+      new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) n++; }); }
+    new Set([...Object.keys(DRAFT.calc), ...Object.keys(CUR.calc)]).forEach(k => { if (DRAFT.calc[k] !== CUR.calc[k]) n++; });
+    return n;
+  }
+  function syncSaveBar() {
+    const n = dirtyCount(), show = n > 0 && ["texts", "prices"].includes((location.hash || "#").slice(1));
+    $("#saveBar").hidden = !show; $("#saveInfo").textContent = n + " փոփոխություն";
+    $("#publish").disabled = !ME.github; $("#publish").title = ME.github ? "" : "GitHub-ը միացված չէ";
+  }
+  $("#discard").addEventListener("click", () => { if (!confirm("Չեղարկե՞լ բոլոր չպահպանված փոփոխությունները։")) return; DRAFT = clone(CUR); buildGroups(); renderPrices(); syncSaveBar(); });
+  $("#publish").addEventListener("click", async () => {
+    const btn = $("#publish"); btn.disabled = true; btn.textContent = "Պահպանվում է…";
+    try {
+      const r = await api("/content", { method: "PUT", body: { overrides: DRAFT, sha: SHA, message: $("#saveMsg").value.trim() || "update texts/prices" } });
+      CUR = Object.assign(blank(), r.overrides); DRAFT = clone(CUR); SHA = r.sha; $("#saveMsg").value = "";
+      buildGroups(); renderPrices(); syncSaveBar();
+      toast(`Պահպանված է։ Կայքը կթարմանա մոտ 2 րոպեում։${r.commit && r.commit.url ? ` <a class="link" href="${esc(r.commit.url)}" target="_blank" rel="noopener">GitHub commit ↗</a>` : ""}`);
+    } catch (e) {
+      if (e.message === "conflict") toast("Այս ընթացքում փոփոխություններ են եղել։ Թարմացրեք էջը և կրկնեք։", true);
+      else if (e.message !== "auth") toast("Չհաջողվեց պահպանել (" + esc(e.message) + ")։", true);
+    } finally { btn.textContent = "Հրապարակել"; syncSaveBar(); }
+  });
+  window.addEventListener("beforeunload", e => { if (dirtyCount()) { e.preventDefault(); e.returnValue = ""; } });
+
+  /* ================= HISTORY ================= */
+  async function loadHistory() {
+    const ol = $("#historyList"); ol.innerHTML = `<li class="muted">Բեռնվում է…</li>`;
+    let d; try { d = await api("/history"); } catch (e) { ol.innerHTML = `<li class="err">Պատմությունը չհաջողվեց բեռնել։</li>`; return; }
+    if (!d.github) { ol.innerHTML = `<li class="muted">GitHub-ը միացված չէ։</li>`; return; }
+    if (!d.commits.length) { ol.innerHTML = `<li class="muted">Դեռ փոփոխություններ չկան։</li>`; return; }
+    ol.innerHTML = d.commits.map((c, i) => `<li><time>${esc(fmtDate(c.date))}</time><span class="msg">${esc(c.message.split("\n")[0])}</span>
+      <a class="link" href="${esc(c.url)}" target="_blank" rel="noopener">GitHub ↗</a>${i ? `<button class="btn ghost" data-restore="${esc(c.sha)}">Վերադարձնել</button>` : '<span class="muted">ընթացիկ</span>'}</li>`).join("");
+  }
+  $("#historyList").addEventListener("click", async e => {
+    const b = e.target.closest("[data-restore]"); if (!b) return;
+    if (!confirm("Վերադարձնե՞լ կայքի տեքստերն ու գները այս տարբերակին։ Սա կստեղծի նոր պահպանում, պատմությունը չի ջնջվի։")) return;
+    b.disabled = true;
+    try {
+      const [old, cur] = await Promise.all([api("/content?ref=" + encodeURIComponent(b.dataset.restore)), api("/content")]);
+      await api("/content", { method: "PUT", body: { overrides: Object.assign(blank(), old.overrides, { version: (cur.overrides || {}).version || 0 }), sha: cur.sha, message: "restore version " + b.dataset.restore.slice(0, 7) } });
+      toast("Վերադարձված է։ Կայքը կթարմանա մոտ 2 րոպեում։"); contentLoading = null; BASE && loadContent(true); loadHistory();
+    } catch (err) { if (err.message !== "auth") toast("Չհաջողվեց վերադարձնել (" + esc(err.message) + ")։", true); b.disabled = false; }
+  });
+
+  /* ================= SETTINGS ================= */
+  $("#pwForm").addEventListener("submit", async e => {
+    e.preventDefault(); const f = e.target, m = $("#pwMsg"); m.textContent = "";
+    try { await api("/password", { method: "POST", body: { current: f.current.value, next: f.next.value } }); f.reset(); m.style.color = "var(--ok)"; m.textContent = "Գաղտնաբառը փոխված է։"; }
+    catch (err) { m.style.color = ""; m.textContent = err.message === "weak" ? "Նոր գաղտնաբառը պետք է լինի առնվազն 10 նիշ։" : err.message === "wrong-current" ? "Ներկայիս գաղտնաբառը սխալ է։" : "Չհաջողվեց։"; }
+  });
+
+  /* boot */
+  api("/me").then(start).catch(() => showLogin());
+})();

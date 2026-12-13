@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>VRM · Ադմինկա</title>
+<link rel="stylesheet" href="admin.css">
+<!-- admin page: the site add-on (vrm-offer.js) must not be injected here -->
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="login-card" autocomplete="on">
+    <div class="brand">VRM<span>Ադմինկա</span></div>
+    <label for="pw">Գաղտնաբառ</label>
+    <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
+    <button class="btn primary" type="submit">Մուտք</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="top">
+    <div class="brand">VRM<span>Ադմինկա</span></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="leads" aria-selected="true">Հայտեր <b id="newCount"></b></button>
+      <button role="tab" data-tab="texts">Տեքստեր</button>
+      <button role="tab" data-tab="prices">Գներ</button>
+      <button role="tab" data-tab="history">Պատմություն</button>
+      <button role="tab" data-tab="settings">Կարգավորումներ</button>
+    </nav>
+    <div class="top-r"><a class="link" href="/" target="_blank" rel="noopener">Բացել կայքը ↗</a><button class="btn ghost" id="logout">Ելք</button></div>
+  </header>
+
+  <!-- LEADS -->
+  <section class="pane" id="pane-leads">
+    <div class="bar">
+      <div class="chips" id="statusChips"></div>
+      <input id="leadSearch" type="search" placeholder="Որոնել՝ անուն, email, հեռախոս, հայտի համար">
+    </div>
+    <div class="leads-wrap">
+      <div class="table-wrap"><table class="tbl" id="leadsTbl"><thead><tr><th>Ամսաթիվ</th><th>Անուն</th><th>Տեսակ</th><th>Կոնտակտ</th><th>Կարգավիճակ</th></tr></thead><tbody></tbody></table>
+        <p class="empty" id="leadsEmpty" hidden>Հայտեր դեռ չկան։</p></div>
+      <aside class="detail" id="leadDetail" hidden></aside>
+    </div>
+  </section>
+
+  <!-- TEXTS -->
+  <section class="pane" id="pane-texts" hidden>
+    <div class="texts">
+      <aside class="groups"><input id="textSearch" type="search" placeholder="Որոնել տեքստ բոլոր լեզուներով"><ul id="groupList"></ul></aside>
+      <div class="fields" id="fieldList"><p class="muted">Բեռնվում է…</p></div>
+    </div>
+  </section>
+
+  <!-- PRICES -->
+  <section class="pane" id="pane-prices" hidden>
+    <div class="prices-head"><h2>Հաշվիչի գներ</h2><p class="muted">Այս թվերով է հաշվարկվում «Փաթեթներ» էջի հաշվիչը։ Փաթեթների անունները և նկարագրությունները խմբագրվում են «Տեքստեր» → «Փաթեթներ» բաժնում։</p></div>
+    <div id="priceList" class="price-list"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="pane" id="pane-history" hidden>
+    <h2>Փոփոխությունների պատմություն</h2>
+    <p class="muted">Ամեն պահպանում GitHub-ում առանձին commit է։ Կարող եք վերադարձնել ցանկացած նախորդ տարբերակ։</p>
+    <ol id="historyList" class="history"></ol>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="pane" id="pane-settings" hidden>
+    <h2>Կարգավորումներ</h2>
+    <div class="card"><h3>GitHub</h3><p id="ghStatus" class="muted"></p></div>
+    <form class="card" id="pwForm"><h3>Փոխել գաղտնաբառը</h3>
+      <label>Ներկայիս գաղտնաբառ<input type="password" name="current" autocomplete="current-password" required></label>
+      <label>Նոր գաղտնաբառ (առնվազն 10 նիշ)<input type="password" name="next" autocomplete="new-password" minlength="10" required></label>
+      <button class="btn primary" type="submit">Պահպանել</button><p class="err" id="pwMsg" role="status"></p></form>
+  </section>
+
+  <!-- save bar for texts + prices -->
+  <div class="savebar" id="saveBar" hidden>
+    <span id="saveInfo"></span>
+    <input id="saveMsg" maxlength="140" placeholder="Ինչ փոխեցիք (ոչ պարտադիր)">
+    <button class="btn ghost" id="discard">Չեղարկել</button>
+    <button class="btn primary" id="publish">Հրապարակել</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<iframe id="probe" title="site texts" aria-hidden="true" tabindex="-1"></iframe>
+<script src="admin.js"></script>
+</body>
+</html>

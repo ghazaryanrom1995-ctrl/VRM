@@ -4,6 +4,8 @@
    Every valid lead is saved to D1 (table "leads") and e-mailed to the owner.
    Everything else is served from the static assets (index.html + assets/) exactly as before.
 
+   /api/admin/* and /admin/ → admin panel (see admin-api.js).
+
    Bindings / settings (wrangler.jsonc + secrets):
      ASSETS     static assets (directory ".")
      DB         D1 database "vrm-leads"            (schema: schema.sql)
@@ -12,6 +14,8 @@
      LEAD_FROM  var    — sender address, e.g. leads@notify.vrm.am
      TURNSTILE_SECRET  optional secret — if set, a Turnstile token is required and verified
    ===================================================================== */
+
+import { handleAdmin } from "./admin-api.js";
 
 const KINDS = new Set(["configurator", "contact", "free_design_preview"]);
 const MAX_BODY = 32 * 1024;            /* bytes */
@@ -161,6 +165,14 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/api/lead") return handleLead(req, env, ctx);
+    if (url.pathname.startsWith("/api/admin/")) return handleAdmin(req, env, url);
+    if (url.pathname === "/admin") return Response.redirect(url.origin + "/admin/", 301);
+    if (url.pathname.startsWith("/admin/")) {
+      /* admin UI files are public static files (no data in them); keep them out of search engines and caches */
+      const res = await env.ASSETS.fetch(req), h = new Headers(res.headers);
+      h.set("x-robots-tag", "noindex, nofollow"); h.set("cache-control", "no-store"); h.set("x-frame-options", "DENY"); h.set("referrer-policy", "same-origin");
+      return new Response(res.body, { status: res.status, headers: h });
+    }
     return env.ASSETS.fetch(req);
   }
 };
