@@ -305,10 +305,11 @@
     const s1 = fpvSection(), s2 = indSection();
     why.after(s1); s1.after(s2);
     [s1, s2].forEach(s => { s.hidden = why.hidden; });
-    /* routing: Why VRM page = why → free preview → industries → faq */
-    const ab = PAGES.about; const at = ab.indexOf("why");
-    ab.splice(at + 1, 0, "fpv", "industries");
-    SEC_PAGE.fpv = "about"; SEC_PAGE.industries = "about";
+    /* routing: page "free" = free preview → industries */
+    /* own page "free" (Free mockup): free preview → industries */
+    if (!PAGES.free) PAGES.free = [];
+    PAGES.free.push("fpv", "industries");
+    SEC_PAGE.fpv = "free"; SEC_PAGE.industries = "free";
 
     /* process page: tags + note, layout untouched */
     const proc = $("#proc");

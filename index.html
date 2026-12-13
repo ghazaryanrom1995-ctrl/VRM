@@ -53,6 +53,7 @@
 <link rel="stylesheet" href="assets/css/offer.css">
 <link rel="stylesheet" href="assets/css/mobile.css">
 <link rel="stylesheet" href="assets/css/pricing.css">
+<link rel="stylesheet" href="assets/css/v3.css">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -83,6 +84,7 @@
       <a href="#work" data-route="work" data-spy="work" data-i18n="nav.work">Work</a>
       <a href="#process" data-route="process" data-spy="process" data-i18n="nav.process">Process</a>
       <a href="#pricing" data-route="pricing" data-spy="pricing" data-i18n="nav.pricing">Pricing</a>
+      <a href="#free" data-route="free" data-spy="free" data-i18n="nav.free">Free mockup</a>
       <a href="#about" data-route="about" data-spy="about" data-i18n="nav.about">About</a>
   </nav>
     <a class="btn btn-primary btn-sm mag" href="#configurator" data-sec="configurator" data-track="cta_click" data-track-label="nav_start"><span data-i18n="nav.cta">Start a Project</span><svg class="ic ic-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -113,10 +115,10 @@
   </div>
 
   <div class="lh-copy">
-    <h1 class="lh-title" data-i18n-lines="hero.title"></h1>
+    <h1 class="lh-title" data-i18n-lines="hero.title"><span class="ln" style="--i:0"><span>Ձեր գաղափարը՝</span></span><span class="ln" style="--i:1"><span>մեր թվային լուծումներով։</span></span></h1>
     <span class="badge lh-badge" data-i18n="hero.badge">DIGITAL DESIGN &amp; DEVELOPMENT</span>
-    <p class="lh-sub" data-i18n="hero.text"></p>
-    <div class="lh-cta"><a class="btn btn-primary glow mag" href="#configurator" data-sec="configurator" data-track="cta_click" data-track-label="hero_start"><span data-i18n="hero.cta1"></span><svg class="ic ic-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn btn-ghost mag" href="#work" data-sec="work" data-track="cta_click" data-track-label="hero_work"><span data-i18n="hero.cta2"></span></a></div>
+    <p class="lh-sub" data-i18n="hero.text">Ստեղծում ենք ժամանակակից կայքեր, առցանց խանութներ, թվային հրավիրատոմսեր և անհատական թվային լուծումներ՝ բիզնեսների և անհատների համար։</p>
+    <div class="lh-cta"><a class="btn btn-primary glow mag" href="#configurator" data-sec="configurator" data-track="cta_click" data-track-label="hero_start"><span data-i18n="hero.cta1"></span><svg class="ic ic-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn btn-ghost mag lh-free" href="#free" data-route="free" data-track="cta_click" data-track-label="hero_free_mockup"><span data-i18n="hero.cta2"></span></a></div>
   </div>
 
 </section>
@@ -355,9 +357,9 @@
       <div><h5 data-i18n="foot.contact">Contact</h5><ul id="footContact"></ul></div>
     </div>
     <div class="foot-logos-w"><h3 class="fl-h" data-i18n="foot.logos"></h3><div class="foot-logos" role="group" data-i18n-aria="foot.logos" aria-label="VRM">
-      <a class="flogo" href="#about" data-route="about" aria-label="VRM"><img src="assets/img/img-02-272x100.webp" width="272" height="100" alt="VRM Digital Agency"></a>
-      <a class="flogo" href="#about" data-route="about" aria-label="VRM"><img src="assets/img/img-03-169x150.webp" width="169" height="150" alt="VRM"></a>
-      <a class="flogo" href="#about" data-route="about" aria-label="VRM"><img src="assets/img/img-04-336x90.webp" width="336" height="90" alt="VRM Digital Agency"></a>
+      <a class="flogo" href="#home" data-route="home" aria-label="VRM — Home"><img src="assets/img/img-02-272x100.webp" width="272" height="100" alt="VRM Digital Agency"></a>
+      <a class="flogo" href="#home" data-route="home" aria-label="VRM — Home"><img src="assets/img/img-03-169x150.webp" width="169" height="150" alt="VRM"></a>
+      <a class="flogo" href="#home" data-route="home" aria-label="VRM — Home"><img src="assets/img/img-04-336x90.webp" width="336" height="90" alt="VRM Digital Agency"></a>
     </div></div>
     <div class="foot-bot">
       <span data-i18n="foot.copy">© 2026 VRM.</span>
@@ -403,7 +405,8 @@
 <script src="assets/js/vrm-overrides.js"></script><script src="assets/js/vrm-apply.js"></script>
 <script src="assets/js/pricing-config.js"></script>
 <script src="assets/js/pricing-i18n.js"></script>
-<script src="assets/js/pricing.js"></script><!-- VRM-ADMIN overrides -->
+<script src="assets/js/pricing.js"></script>
+<script src="assets/js/v3.js"></script><!-- VRM-ADMIN overrides -->
 <!-- Cloudflare Web Analytics -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e206834f37714d26b6bb88159d119272"}'></script>
 <script src="assets/js/mobile.js" defer></script>

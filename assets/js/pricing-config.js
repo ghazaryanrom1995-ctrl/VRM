@@ -3,10 +3,10 @@
    project calculator, configurator budget + maintenance options, lead payload. Labels live in vrm-pricing-i18n.js.
    Historical leads / old "signature" package keys are NOT changed. Version goes into every submitted estimate. */
 window.VRM_PRICING = {
-  version: "2026-12-13.v1",
+  version: "2026-12-14.v2",
   currency: "AMD",
   packages: {
-    launch:   { base: 79900,  pages: 1, langExtra: 14900, days: [3, 7],   revisions: 2, supportDays: 14, cfgType: "landing" },
+    launch:   { base: 49900,  pages: 1, langExtra: 14900, days: [3, 7],   revisions: 2, supportDays: 14, cfgType: "landing" },
     business: { base: 139900, pages: 5, langExtra: 24900, days: [7, 14],  revisions: 3, supportDays: 30, cfgType: "business" },
     ecom:     { base: 249900, pages: 5, langExtra: 39900, days: [14, 25], revisions: 3, supportDays: 30, cfgType: "ecom" }
   },

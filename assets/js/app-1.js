@@ -22,7 +22,7 @@ const CONFIG = {
   ogImage: "/og-image.jpg",
   /* Google Analytics 4: set a Measurement ID (G-XXXXXXXXXX). Loads only after cookie consent. */
   ga4Id: "G-P7TKG60B6X",
-  contact: { email: "info@vrm.am", phone: "", instagram: "https://instagram.com/vrm.webstudio", instagramHandle: "@vrm.webstudio", linkedin: "" }
+  contact: { email: "info@vrm.am", phone: "+37443886616", whatsapp: "37443886616", instagram: "https://instagram.com/vrm.webstudio", instagramHandle: "@vrm.webstudio", linkedin: "" }
 };
 
 
@@ -389,6 +389,9 @@ const I18N = {
    "desc": "VRM — Value Results Mastery A premium digital agency designing and developing websites that elevate brands and turn visitors into customers."
   },
   "nav": {
+    "free": "Бесплатный макет",
+    "free": "Անվճար մակետ",
+    "free": "Free mockup",
    "home": "Home",
    "services": "Services",
    "work": "Work",
@@ -2787,16 +2790,17 @@ async function onDlgSubmit(ev) {
 }
 
 /* ------------------------------ footer ------------------------------ */
+function fmtPhone(p) { const d = String(p || "").replace(/\D/g, ""); return d.length === 11 && d.startsWith("374") ? `+374 ${d.slice(3, 5)} ${d.slice(5, 8)} ${d.slice(8)}` : String(p || ""); }
 function buildFooter() {
   const li = (txt, attrs) => `<li><a ${attrs}>${esc(txt)}</a></li>`;
-  $("#footNav").innerHTML = [["home", "home"], ["services", "services"], ["work", "work"], ["process", "process"], ["pricing", "pricing"], ["about", "about"]].map(([id, k]) => li(t("nav." + k), `href="#${id}" data-route="${id}"`)).join("");
+  $("#footNav").innerHTML = [["home", "home"], ["services", "services"], ["work", "work"], ["process", "process"], ["pricing", "pricing"], ["free", "free"], ["about", "about"]].map(([id, k]) => li(t("nav." + k), `href="#${id}" data-route="${id}"`)).join("");
   $("#footSvc").innerHTML = SERVICES.map((s, i) => li(t("svc.items." + i + ".t"), `href="#service-${s.id}" data-route="service-${s.id}"`)).join("");
   const c = CONFIG.contact, soon = `<span class="ph-v">${esc(t("foot.pending"))}</span>`;
   $("#footContact").innerHTML =
     `<li><span class="lbl">${esc(t("foot.email"))}</span> · ${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : soon}</li>` +
-    `<li><span class="lbl">${esc(t("foot.phone"))}</span> · ${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : soon}</li>` +
+    (c.whatsapp || c.phone ? `<li><span class="lbl">WhatsApp</span> · <a href="https://wa.me/${esc(String(c.whatsapp || c.phone).replace(/\D/g, ""))}" target="_blank" rel="noopener noreferrer" data-track="cta_click" data-track-label="whatsapp_footer">${esc(fmtPhone(c.phone || c.whatsapp))}</a></li>` : "") +
     `<li><span class="lbl">Instagram</span> · <a href="${esc(c.instagram)}" target="_blank" rel="noopener noreferrer" data-track="cta_click" data-track-label="instagram">${esc(c.instagramHandle)}</a></li>` +
-    `<li><span class="lbl">LinkedIn</span> · ${c.linkedin ? `<a href="${esc(c.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>` : soon}</li>` +
+    (c.linkedin ? `<li><span class="lbl">LinkedIn</span> · <a href="${esc(c.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>` : "") +
     `<li><button class="lk" type="button" id="openMsg">${esc(t("foot.msg"))}</button></li>`;
 }
 
@@ -2848,8 +2852,8 @@ function syncLangQuery() {
 const SECTION_IDS = ["hero", "services", "work", "process", "pricing", "why", "faq", "configurator", "cta", "solutions", "collab", "results", "ba", "finder"];
 /* v3/v4: every menu item is its own page. Home = hero + services + work + contact cards (user request), About = Why VRM + FAQ, Start = configurator. */
 /* Services and Selected Work have their own pages, so Home no longer repeats them */
-const PAGES = { home: ["hero", "solutions", "collab", "results", "ba", "finder", "cta"], services: ["services"], work: ["work"], process: ["process"], pricing: ["pricing"], about: ["why", "faq"], start: ["configurator"] };
-const PAGE_NAV = { home: "home", services: "services", work: "work", process: "process", pricing: "pricing", about: "about", start: "cta" };
+const PAGES = { home: ["hero", "solutions", "collab", "results", "ba", "finder", "cta"], services: ["services"], work: ["work"], process: ["process"], pricing: ["pricing"], free: [], about: ["why", "faq"], start: ["configurator"] };
+const PAGE_NAV = { home: "home", services: "services", work: "work", process: "process", pricing: "pricing", free: "free", about: "about", start: "cta" };
 const SEC_PAGE = {}; Object.entries(PAGES).forEach(([p, ids]) => ids.forEach(id => { SEC_PAGE[id] = p; }));
 const isPage = n => Object.prototype.hasOwnProperty.call(PAGES, n);
 const pageTitle = n => n === "home" ? t("meta.title") : t("nav." + PAGE_NAV[n]) + " — VRM";
