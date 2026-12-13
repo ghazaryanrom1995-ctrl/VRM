@@ -13,6 +13,7 @@
      LEAD_TO    secret — address that receives the notifications
      LEAD_FROM  var    — sender address, e.g. leads@notify.vrm.am
      TURNSTILE_SECRET  optional secret — if set, a Turnstile token is required and verified
+     TG_BOT_TOKEN      optional secret — Telegram bot; the chat is connected from /admin (Settings) or set as TG_CHAT_ID
    ===================================================================== */
 
 import { handleAdmin } from "./admin-api.js";
@@ -89,6 +90,40 @@ ${summary ? `<h3 style="margin:20px 0 6px;font-size:16px">Summary from the websi
   return { subject, text, html };
 }
 
+/* ---------------- Telegram ---------------- */
+const tgEsc = s => String(s == null ? "" : s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+export async function tgChatId(env) {
+  if (env.TG_CHAT_ID) return env.TG_CHAT_ID;
+  try { const r = await env.DB.prepare("SELECT v FROM admin_kv WHERE k = 'tg_chat_id'").first(); return r ? r.v : ""; } catch (e) { return ""; }
+}
+export async function tgSend(env, chatId, html) {
+  const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, text: html.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw new Error((j && j.description) || "telegram " + r.status);
+  return j;
+}
+async function notifyTelegram(env, lead, p) {
+  if (!env.TG_BOT_TOKEN) return "off";
+  const chat = await tgChatId(env); if (!chat) return "not-connected";
+  const kind = { configurator: "🧩 Նոր հայտ · կոնֆիգուրատոր", contact: "✉️ Նոր հաղորդագրություն", free_design_preview: "🎨 72ժ անվճար preview" }[lead.kind] || "Նոր հայտ";
+  const cfg = p.config && typeof p.config === "object" ? Object.entries(p.config).filter(([, v]) => v !== null && v !== "" && v !== false && !(Array.isArray(v) && !v.length))
+    .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\n") : "";
+  const lines = [
+    `<b>${tgEsc(kind)}</b>`, `<code>${tgEsc(lead.id)}</code>`, "",
+    `👤 ${tgEsc(lead.name)}${lead.company ? " · " + tgEsc(lead.company) : ""}`,
+    lead.email ? `📧 ${tgEsc(lead.email)}` : "", lead.phone ? `📞 ${tgEsc(lead.phone)}` : "",
+    p.industry_label ? `🏷 ${tgEsc(String(p.industry_label).slice(0, 120))}` : "",
+    p.message ? `\n💬 ${tgEsc(String(p.message).slice(0, 1500))}` : "",
+    cfg ? `\n<b>Ընտրություններ</b>\n${tgEsc(cfg.slice(0, 1500))}` : "",
+    `\n🌐 ${tgEsc(lead.language || "")} · https://vrm.am/admin/`
+  ].filter(Boolean);
+  try { await tgSend(env, chat, lines.join("\n")); return "sent"; }
+  catch (e) { const err = String(e.message || e).slice(0, 160); console.error("telegram failed", err); return "failed: " + err; }
+}
+
 async function handleLead(req, env, ctx) {
   const cors = corsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" } });
@@ -141,9 +176,9 @@ async function handleLead(req, env, ctx) {
     } catch (e) { console.error("D1 insert failed", e && e.message); }
   }
 
-  /* 2) notify */
-  let mailed = false, mailError = "";
-  if (env.LEAD_MAIL && env.LEAD_TO && env.LEAD_FROM) {
+  /* 2) notify: e-mail and Telegram in parallel */
+  const sendMail = async () => {
+    if (!(env.LEAD_MAIL && env.LEAD_TO && env.LEAD_FROM)) return "off";
     const m = buildMail(lead, p);
     try {
       await env.LEAD_MAIL.send({
@@ -151,13 +186,15 @@ async function handleLead(req, env, ctx) {
         ...(lead.email ? { replyTo: lead.email } : {}),
         subject: m.subject, text: m.text, html: m.html
       });
-      mailed = true;
-    } catch (e) { mailError = String((e && (e.code || e.message)) || e).slice(0, 200); console.error("send_email failed", mailError); }
-  } else mailError = "not-configured";
+      return "sent";
+    } catch (e) { const err = String((e && (e.code || e.message)) || e).slice(0, 160); console.error("send_email failed", err); return "failed: " + err; }
+  };
+  const [mail, tg] = await Promise.all([sendMail(), notifyTelegram(env, lead, p)]);
+  const mailed = mail === "sent", tgSent = tg === "sent";
 
-  if (saved && env.DB) ctx.waitUntil(env.DB.prepare("UPDATE leads SET mail_status = ?1 WHERE id = ?2").bind(mailed ? "sent" : "failed: " + mailError, lead.id).run().catch(() => {}));
+  if (saved && env.DB) ctx.waitUntil(env.DB.prepare("UPDATE leads SET mail_status = ?1 WHERE id = ?2").bind(`email: ${mail} · telegram: ${tg}`, lead.id).run().catch(() => {}));
 
-  if (!saved && !mailed) return json(500, { ok: false, error: "server" }, cors);
+  if (!saved && !mailed && !tgSent) return json(500, { ok: false, error: "server" }, cors);
   return json(200, { ok: true, id: lead.id }, cors);
 }
 

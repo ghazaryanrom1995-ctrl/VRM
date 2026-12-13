@@ -47,6 +47,7 @@
     history.replaceState(null, "", "#" + name);
     if (name === "texts" || name === "prices") loadContent();
     if (name === "history") loadHistory();
+    if (name === "settings") loadTg();
     syncSaveBar();
   }
   $(".tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) tab(b.dataset.tab); });
@@ -276,6 +277,22 @@
     try { await api("/password", { method: "POST", body: { current: f.current.value, next: f.next.value } }); f.reset(); m.style.color = "var(--ok)"; m.textContent = "Գաղտնաբառը փոխված է։"; }
     catch (err) { m.style.color = ""; m.textContent = err.message === "weak" ? "Նոր գաղտնաբառը պետք է լինի առնվազն 10 նիշ։" : err.message === "wrong-current" ? "Ներկայիս գաղտնաբառը սխալ է։" : "Չհաջողվեց։"; }
   });
+
+  /* ---------------- Telegram ---------------- */
+  async function loadTg() {
+    const st = $("#tgStatus"); let d;
+    try { d = await api("/telegram"); } catch (e) { st.textContent = "Չհաջողվեց ստուգել։"; return; }
+    $("#tgConnect").hidden = !d.bot; $("#tgTest").hidden = !d.connected; $("#tgOff").hidden = !d.connected;
+    if (!d.bot) st.innerHTML = "Բոտը կարգավորված չէ (<code>TG_BOT_TOKEN</code>)։";
+    else if (d.connected) st.innerHTML = `Միացված է${d.chat ? "՝ <b>" + esc(d.chat) + "</b>" : ""}։ Նոր հայտերը գալիս են Telegram${d.username ? "՝ @" + esc(d.username) + " բոտից" : ""}։`;
+    else st.innerHTML = `Բացեք Telegram-ում ${d.username ? `<a class="link" href="https://t.me/${esc(d.username)}" target="_blank" rel="noopener">@${esc(d.username)}</a>` : "ձեր բոտը"}, սեղմեք <b>Start</b>, հետո այստեղ՝ «Միացնել»։`;
+  }
+  $("#tgConnect").addEventListener("click", async () => {
+    try { const d = await api("/telegram/connect", { method: "POST", body: {} }); toast("Telegram-ը միացված է" + (d.chat ? "՝ " + esc(d.chat) : "") + "։ Ստուգեք բոտի հաղորդագրությունը։"); loadTg(); }
+    catch (e) { if (e.message !== "auth") toast(e.message === "no-message" ? "Բոտից հաղորդագրություն չգտնվեց։ Բացեք բոտը Telegram-ում, սեղմեք Start (կամ գրեք որևէ բան) և կրկնեք։" : "Չհաջողվեց միացնել։", true); }
+  });
+  $("#tgTest").addEventListener("click", async () => { try { await api("/telegram/test", { method: "POST", body: {} }); toast("Ուղարկված է։ Ստուգեք Telegram-ը։"); } catch (e) { if (e.message !== "auth") toast("Չհաջողվեց ուղարկել։", true); } });
+  $("#tgOff").addEventListener("click", async () => { if (!confirm("Անջատե՞լ Telegram ծանուցումները։")) return; await api("/telegram/disconnect", { method: "POST", body: {} }).catch(() => {}); loadTg(); });
 
   /* boot */
   api("/me").then(start).catch(() => showLogin());

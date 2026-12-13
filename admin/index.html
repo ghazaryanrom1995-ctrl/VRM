@@ -70,6 +70,8 @@
   <section class="pane" id="pane-settings" hidden>
     <h2>Կարգավորումներ</h2>
     <div class="card"><h3>GitHub</h3><p id="ghStatus" class="muted"></p></div>
+    <div class="card"><h3>Telegram ծանուցումներ</h3><p id="tgStatus" class="muted">Բեռնվում է…</p>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="tgConnect" type="button" hidden>Միացնել</button><button class="btn ghost" id="tgTest" type="button" hidden>Փորձնական հաղորդագրություն</button><button class="btn ghost" id="tgOff" type="button" hidden>Անջատել</button></div></div>
     <form class="card" id="pwForm"><h3>Փոխել գաղտնաբառը</h3>
       <label>Ներկայիս գաղտնաբառ<input type="password" name="current" autocomplete="current-password" required></label>
       <label>Նոր գաղտնաբառ (առնվազն 10 նիշ)<input type="password" name="next" autocomplete="new-password" minlength="10" required></label>

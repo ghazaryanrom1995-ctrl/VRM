@@ -8,6 +8,8 @@
    D1:      leads (+ status, notes, updated_at), admin_kv, admin_logins
    ===================================================================== */
 
+import { tgChatId, tgSend } from "./worker.js";
+
 const COOKIE = "vrm_admin";
 const SESSION_S = 12 * 60 * 60;
 const LOGIN_WINDOW_S = 15 * 60, LOGIN_MAX = 8;
@@ -153,6 +155,36 @@ export async function handleAdmin(req, env, url) {
     if (next.length < 10 || next.length > 200) return json(422, { ok: false, error: "weak" });
     await env.DB.prepare("INSERT INTO admin_kv (k, v) VALUES ('pass_hash', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(await makePassHash(next)).run();
     return json(200, { ok: true }, { "set-cookie": setCookie(await newSession(env), SESSION_S) });
+  }
+
+  /* ---- Telegram notifications ---- */
+  if (path === "/telegram" && method === "GET") {
+    if (!env.TG_BOT_TOKEN) return json(200, { ok: true, bot: false });
+    let name = ""; try { const r = await env.DB.prepare("SELECT v FROM admin_kv WHERE k = 'tg_chat_name'").first(); name = r ? r.v : ""; } catch (e) { /* ignore */ }
+    let bot = ""; try { const j = await (await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/getMe`)).json(); bot = j.ok ? j.result.username : ""; } catch (e) { /* ignore */ }
+    return json(200, { ok: true, bot: true, username: bot, connected: !!(await tgChatId(env)), chat: name });
+  }
+  if (path === "/telegram/connect" && method === "POST") {
+    if (!env.TG_BOT_TOKEN) return json(409, { ok: false, error: "no-bot" });
+    /* the owner presses Start (or writes anything) in the bot first; we take the most recent private chat */
+    const j = await (await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/getUpdates?limit=50&allowed_updates=%5B%22message%22%5D`)).json().catch(() => ({}));
+    const msgs = (j.result || []).map(u => u.message).filter(m => m && m.chat && m.chat.type === "private");
+    const last = msgs[msgs.length - 1];
+    if (!last) return json(404, { ok: false, error: "no-message" });
+    const name = [last.chat.first_name, last.chat.last_name].filter(Boolean).join(" ") + (last.chat.username ? " (@" + last.chat.username + ")" : "");
+    await env.DB.prepare("INSERT INTO admin_kv (k, v) VALUES ('tg_chat_id', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(String(last.chat.id)).run();
+    await env.DB.prepare("INSERT INTO admin_kv (k, v) VALUES ('tg_chat_name', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(name.slice(0, 120)).run();
+    try { await tgSend(env, last.chat.id, "✅ <b>VRM</b>\nԱյս չատը միացված է։ Կայքի նոր հայտերը կգան այստեղ։"); } catch (e) { return json(502, { ok: false, error: "send" }); }
+    return json(200, { ok: true, chat: name });
+  }
+  if (path === "/telegram/test" && method === "POST") {
+    const chat = await tgChatId(env); if (!env.TG_BOT_TOKEN || !chat) return json(409, { ok: false, error: "not-connected" });
+    try { await tgSend(env, chat, "🔔 <b>VRM</b>\nՓորձնական ծանուցում ադմինկայից։"); return json(200, { ok: true }); }
+    catch (e) { return json(502, { ok: false, error: "send" }); }
+  }
+  if (path === "/telegram/disconnect" && method === "POST") {
+    await env.DB.prepare("DELETE FROM admin_kv WHERE k IN ('tg_chat_id','tg_chat_name')").run();
+    return json(200, { ok: true });
   }
 
   /* ---- leads ---- */
