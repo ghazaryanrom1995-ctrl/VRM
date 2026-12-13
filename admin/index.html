@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="hy">
 <head>
+<!-- no edge add-ons here (markers for vrm-edge: vrm-offer.js vrm-pricing.js) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -27,6 +28,7 @@
       <button role="tab" data-tab="stats">Վիճակագրություն</button>
       <button role="tab" data-tab="texts">Տեքստեր</button>
       <button role="tab" data-tab="prices">Գներ</button>
+      <button role="tab" data-tab="contacts">Կոնտակտներ</button>
       <button role="tab" data-tab="history">Պատմություն</button>
       <button role="tab" data-tab="settings">Կարգավորումներ</button>
     </nav>
@@ -38,6 +40,14 @@
     <div class="bar">
       <div class="chips" id="statusChips"></div>
       <input id="leadSearch" type="search" placeholder="Որոնել՝ անուն, email, հեռախոս, հայտի համար">
+    </div>
+    <div class="bar filters2">
+      <label>Տեսակ<select id="fKind"><option value="">Բոլորը</option><option value="free_design_preview">72ժ անվճար մակետ</option><option value="configurator">Կոնֆիգուրատոր</option><option value="contact">Արագ հաղորդագրություն</option></select></label>
+      <label>Ոլորտ<select id="fInd"><option value="">Բոլորը</option></select></label>
+      <label>Սկսած<input type="date" id="fFrom"></label>
+      <label>Մինչև<input type="date" id="fTo"></label>
+      <button class="btn ghost" id="fReset" type="button">Մաքրել</button>
+      <a class="btn primary" id="exportCsv" href="/api/admin/leads/export" download>Արտահանել CSV</a>
     </div>
     <div class="leads-wrap">
       <div class="table-wrap"><table class="tbl" id="leadsTbl"><thead><tr><th>Ամսաթիվ</th><th>Անուն</th><th>Տեսակ</th><th>Կոնտակտ</th><th>Կարգավիճակ</th></tr></thead><tbody></tbody></table>
@@ -61,10 +71,16 @@
     </div>
   </section>
 
-  <!-- PRICES -->
+  <!-- PRICES (AMD) -->
   <section class="pane" id="pane-prices" hidden>
-    <div class="prices-head"><h2>Հաշվիչի գներ</h2><p class="muted">Այս թվերով է հաշվարկվում «Փաթեթներ» էջի հաշվիչը։ Փաթեթների անունները և նկարագրությունները խմբագրվում են «Տեքստեր» → «Փաթեթներ» բաժնում։</p></div>
+    <div class="prices-head"><h2>Գներ (ՀՀ դրամ)</h2><p class="muted">Այս թվերն են երևում կայքի «Փաթեթներ» էջում, հաշվիչում, ծառայությունների էջերում և հայտերի գնահատականում։ Փաթեթների անունները և նկարագրությունները խմբագրվում են «Տեքստեր» բաժնում (Փաթեթներ / Գներ · տեքստեր)։</p></div>
     <div id="priceList" class="price-list"></div>
+  </section>
+
+  <!-- CONTACTS -->
+  <section class="pane" id="pane-contacts" hidden>
+    <div class="prices-head"><h2>Կոնտակտներ և սոց. ցանցեր</h2><p class="muted">Ցուցադրվում են footer-ում, «Գրել WhatsApp-ով» կոճակներում և իրավական էջերում։ Դատարկ դաշտը թաքցնում է տողը։</p></div>
+    <div id="contactList" class="price-list"></div>
   </section>
 
   <!-- HISTORY -->
@@ -86,7 +102,7 @@
       <button class="btn primary" type="submit">Պահպանել</button><p class="err" id="pwMsg" role="status"></p></form>
   </section>
 
-  <!-- save bar for texts + prices -->
+  <!-- save bar for texts, prices and contacts -->
   <div class="savebar" id="saveBar" hidden>
     <span id="saveInfo"></span>
     <input id="saveMsg" maxlength="140" placeholder="Ինչ փոխեցիք (ոչ պարտադիր)">

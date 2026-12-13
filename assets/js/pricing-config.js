@@ -81,3 +81,17 @@ window.VRM_PRICING.featState = function (pkg, sel) {
   const charged = ok.filter(k => P.feat[k] != null && !covered[k]);
   return { sel: ok, charged, covered, blocked };
 };
+
+/* Admin overrides (window.VRM_OVERRIDES.pricing = { "dotted.path": number }), applied before any price is rendered.
+   VRM_PRICING_BASE keeps the built-in values for the admin panel. */
+(function () {
+  const P = window.VRM_PRICING; if (!P) return;
+  try { window.VRM_PRICING_BASE = JSON.parse(JSON.stringify(P)); } catch (e) { /* ignore */ }
+  const O = (window.VRM_OVERRIDES && window.VRM_OVERRIDES.pricing) || {};
+  Object.keys(O).forEach(path => {
+    const ks = path.split("."); let o = P;
+    for (let i = 0; i < ks.length - 1; i++) { if (o == null || typeof o !== "object" || !(ks[i] in o)) return; o = o[ks[i]]; }
+    const k = ks[ks.length - 1], v = Number(O[path]);
+    if (o && typeof o === "object" && typeof o[k] === "number" && isFinite(v) && v >= 0) o[k] = v;
+  });
+})();

@@ -114,3 +114,9 @@ textarea{resize:vertical;min-height:42px}
   .savebar{border-radius:16px;flex-wrap:wrap}
   .tbl th:nth-child(4),.tbl td:nth-child(4){display:none}
 }
+/* lead filters + CSV export */
+.filters2{gap:10px 14px}
+.filters2 label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu)}
+.filters2 select,.filters2 input[type=date]{min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+.filters2 #exportCsv{margin-left:auto;text-decoration:none}
+#contactList .prow input{min-width:240px}

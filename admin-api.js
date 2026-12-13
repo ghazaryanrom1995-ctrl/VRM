@@ -89,7 +89,8 @@ function parseOverrides(text) {
   const i = text.indexOf("{"), j = text.lastIndexOf("}");
   try { return JSON.parse(text.slice(i, j + 1)); } catch (e) { return null; }
 }
-const EMPTY = () => ({ version: 0, i18n: { hy: {}, en: {}, ru: {} }, ct: { hy: {}, en: {}, ru: {} }, calc: {} });
+const EMPTY = () => ({ version: 0, i18n: { hy: {}, en: {}, ru: {} }, ct: { hy: {}, en: {}, ru: {} }, calc: {}, pricing: {}, contact: {} });
+const CONTACT_KEYS = ["email", "phone", "whatsapp", "instagram", "instagramHandle", "linkedin"];
 function sanitizeOverrides(o) {
   const out = EMPTY(); if (!o || typeof o !== "object") return out;
   const okPath = p => typeof p === "string" && /^[A-Za-z0-9_$-]+(\.[A-Za-z0-9_$-]+){0,8}$/.test(p) && p.length <= 160;
@@ -99,10 +100,20 @@ function sanitizeOverrides(o) {
     for (const [p, v] of Object.entries(src)) if (okPath(p) && okVal(v)) out[root][l][p] = v;
   }
   for (const [p, v] of Object.entries(o.calc || {})) if (okPath(p) && typeof v === "number" && isFinite(v) && v >= 0 && v <= 10000000) out.calc[p] = v;
+  for (const [p, v] of Object.entries(o.pricing || {})) if (okPath(p) && typeof v === "number" && isFinite(v) && v >= 0 && v <= 100000000) out.pricing[p] = v;
+  for (const k of CONTACT_KEYS) {
+    const v = (o.contact || {})[k]; if (typeof v !== "string" || v.length > 200) continue;
+    const t = v.trim();
+    if (k === "email" && t && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(t)) continue;
+    if ((k === "instagram" || k === "linkedin") && t && !/^https:\/\/[^\s<>"]+$/.test(t)) continue;
+    if ((k === "phone" || k === "whatsapp") && t && !/^\+?[\d\s().-]{6,24}$/.test(t)) continue;
+    out.contact[k] = t;
+  }
   return out;
 }
 const renderOverridesFile = o => `/* VRM — content overrides edited in /admin. This file is written by the admin panel (one Git commit per save).
-   i18n: { lang: { "dotted.path": value } } overrides I18N · ct: same for calculator labels (CT) · calc: { "dotted.path": number } overrides CALC */
+   i18n: { lang: { "dotted.path": value } } overrides I18N · ct: same for calculator labels (CT) · calc: { "dotted.path": number } overrides CALC
+   pricing: { "dotted.path": number } overrides VRM_PRICING (AMD) · contact: { email, phone, whatsapp, instagram, instagramHandle, linkedin } */
 window.VRM_OVERRIDES = ${JSON.stringify(o)};
 `;
 
@@ -192,15 +203,31 @@ export async function handleAdmin(req, env, url) {
   }
 
   /* ---- leads ---- */
-  if (path === "/leads" && method === "GET") {
+  if ((path === "/leads" || path === "/leads/export") && method === "GET") {
     const st = url.searchParams.get("status") || "", q = (url.searchParams.get("q") || "").trim().slice(0, 100);
-    const where = [], args = [];
-    if (STATUSES.includes(st)) { where.push(`status = ?${args.length + 1}`); args.push(st); }
-    if (q) { const n = args.length; where.push(`(name LIKE ?${n + 1} OR email LIKE ?${n + 1} OR phone LIKE ?${n + 1} OR company LIKE ?${n + 1} OR id LIKE ?${n + 1})`); args.push(`%${q}%`); }
-    const sql = `SELECT id, created_at, kind, name, email, phone, company, language, status, notes, mail_status FROM leads ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY created_at DESC LIMIT 300`;
-    const rows = (await env.DB.prepare(sql).bind(...args).all()).results;
+    const kind = url.searchParams.get("kind") || "", ind = (url.searchParams.get("industry") || "").slice(0, 40);
+    const from = url.searchParams.get("from") || "", to = url.searchParams.get("to") || "";
+    const where = [], args = [], arg = v => { args.push(v); return "?" + args.length; };
+    if (STATUSES.includes(st)) where.push(`status = ${arg(st)}`);
+    if (["configurator", "contact", "free_design_preview"].includes(kind)) where.push(`kind = ${arg(kind)}`);
+    if (/^[a-z_]{2,40}$/.test(ind)) where.push(`json_extract(payload, '$.industry') = ${arg(ind)}`);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(from)) where.push(`created_at >= ${arg(from)}`);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(to)) where.push(`created_at < ${arg(to + "T23:59:59.999Z")}`);
+    if (q) { const a = arg(`%${q}%`); where.push(`(name LIKE ${a} OR email LIKE ${a} OR phone LIKE ${a} OR company LIKE ${a} OR id LIKE ${a})`); }
+    const W = where.length ? "WHERE " + where.join(" AND ") : "";
+    if (path === "/leads/export") {
+      const rows = (await env.DB.prepare(`SELECT id, created_at, kind, status, name, email, phone, company, language, page, notes, json_extract(payload, '$.industry') AS industry,
+        json_extract(payload, '$.package') AS package, json_extract(payload, '$.est_min_amd') AS est_min_amd, json_extract(payload, '$.est_max_amd') AS est_max_amd, json_extract(payload, '$.message') AS message
+        FROM leads ${W} ORDER BY created_at DESC LIMIT 5000`).bind(...args).all()).results;
+      const cols = ["id", "created_at", "kind", "status", "name", "email", "phone", "company", "industry", "package", "est_min_amd", "est_max_amd", "language", "page", "message", "notes"];
+      const cell = v => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };   /* CSV-injection safe */
+      const csv = "\ufeff" + [cols.join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\r\n");
+      return new Response(csv, { status: 200, headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="vrm-leads-${new Date().toISOString().slice(0, 10)}.csv"`, "cache-control": "no-store", "x-robots-tag": "noindex" } });
+    }
+    const rows = (await env.DB.prepare(`SELECT id, created_at, kind, name, email, phone, company, language, status, notes, mail_status, json_extract(payload, '$.industry') AS industry FROM leads ${W} ORDER BY created_at DESC LIMIT 300`).bind(...args).all()).results;
     const counts = Object.fromEntries((await env.DB.prepare("SELECT status, COUNT(*) AS n FROM leads GROUP BY status").all()).results.map(r => [r.status, r.n]));
-    return json(200, { ok: true, leads: rows, counts });
+    const industries = (await env.DB.prepare("SELECT json_extract(payload, '$.industry') AS i, COUNT(*) AS n FROM leads WHERE json_extract(payload, '$.industry') IS NOT NULL GROUP BY i ORDER BY n DESC").all()).results;
+    return json(200, { ok: true, leads: rows, counts, industries });
   }
   let m = path.match(/^\/leads\/(VRM-[A-Z0-9]{4,12})$/);
   if (m && method === "GET") {

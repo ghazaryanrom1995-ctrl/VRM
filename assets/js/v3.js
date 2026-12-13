@@ -240,6 +240,7 @@
   }
 
   markup(); refresh();
+  window.VRM_V3_REFRESH = refresh;
   try { if (typeof buildFooter === "function") buildFooter(); } catch (_) { /* ignore */ }
   new MutationObserver(() => { refresh(); try { buildFooter(); } catch (_) { /* ignore */ } }).observe(D.documentElement, { attributes: true, attributeFilter: ["lang"] });
   window.addEventListener("hashchange", () => setTimeout(pageH1, 0));
