@@ -82,6 +82,23 @@ textarea{resize:vertical;min-height:42px}
 /* settings */
 .card{max-width:520px;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px;background:var(--bg2);display:grid;gap:12px}
 .card h3{margin:0}.card label{display:grid;gap:6px;color:var(--mu);font-size:13px}
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg2)}
+.kpi b{display:block;font-size:28px;line-height:1.1;margin-top:4px}.kpi small{color:var(--mu)}.kpi .up{color:var(--ok)}.kpi .down{color:var(--err)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:22px}
+.sbox{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg2)}
+.sbox h3{margin:0 0 12px;font-size:15px}.sbox h3 small{color:var(--mu);font-weight:400}
+.chart{width:100%;height:170px;display:block}
+.chart .bar{fill:var(--ac2)}.chart .bar2{fill:var(--ac);opacity:.85}.chart .ax{stroke:var(--line);stroke-width:1}.chart text{fill:var(--mu);font-size:10px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mu);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hlist{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.hlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13.5px}
+.hlist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hlist li em{font-style:normal;color:var(--mu)}
+.hlist li i{grid-column:1/-1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ac2),var(--ac));opacity:.8}
+.src-h{display:flex;align-items:center;gap:10px;margin:26px 0 12px}.src-h h3{margin:0;font-size:17px}.src-h .tag{font-size:12px;color:var(--mu);border:1px solid var(--line2);border-radius:999px;padding:2px 9px}
+.note{border:1px dashed var(--line2);border-radius:14px;padding:16px;color:var(--mu);background:var(--bg2)}
+
 /* save bar + toast */
 .savebar{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:9;display:flex;gap:10px;align-items:center;padding:10px 12px 10px 18px;border-radius:999px;border:1px solid var(--warn);background:rgba(15,28,25,.96);box-shadow:0 20px 50px rgba(0,0,0,.5);width:min(860px,94vw)}
 .savebar span{white-space:nowrap;color:var(--warn);font-weight:600}.savebar input{flex:1;border-radius:999px}

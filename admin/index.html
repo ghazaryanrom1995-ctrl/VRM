@@ -24,6 +24,7 @@
     <div class="brand">VRM<span>Ադմինկա</span></div>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="leads" aria-selected="true">Հայտեր <b id="newCount"></b></button>
+      <button role="tab" data-tab="stats">Վիճակագրություն</button>
       <button role="tab" data-tab="texts">Տեքստեր</button>
       <button role="tab" data-tab="prices">Գներ</button>
       <button role="tab" data-tab="history">Պատմություն</button>
@@ -43,6 +44,13 @@
         <p class="empty" id="leadsEmpty" hidden>Հայտեր դեռ չկան։</p></div>
       <aside class="detail" id="leadDetail" hidden></aside>
     </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="pane" id="pane-stats" hidden>
+    <div class="bar"><h2 style="margin:0">Վիճակագրություն</h2><div class="chips" id="periodChips" style="margin-left:auto">
+      <button data-days="7" aria-pressed="false">7 օր</button><button data-days="30" aria-pressed="true">30 օր</button><button data-days="90" aria-pressed="false">90 օր</button></div></div>
+    <div id="statsBody"><p class="muted">Բեռնվում է…</p></div>
   </section>
 
   <!-- TEXTS -->

@@ -9,6 +9,7 @@
    ===================================================================== */
 
 import { tgChatId, tgSend } from "./worker.js";
+import { adminStats } from "./admin-stats.js";
 
 const COOKIE = "vrm_admin";
 const SESSION_S = 12 * 60 * 60;
@@ -156,6 +157,9 @@ export async function handleAdmin(req, env, url) {
     await env.DB.prepare("INSERT INTO admin_kv (k, v) VALUES ('pass_hash', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(await makePassHash(next)).run();
     return json(200, { ok: true }, { "set-cookie": setCookie(await newSession(env), SESSION_S) });
   }
+
+  /* ---- statistics ---- */
+  if (path === "/stats" && method === "GET") return json(200, { ok: true, ...(await adminStats(env, url)) });
 
   /* ---- Telegram notifications ---- */
   if (path === "/telegram" && method === "GET") {

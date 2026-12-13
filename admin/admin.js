@@ -47,6 +47,7 @@
     history.replaceState(null, "", "#" + name);
     if (name === "texts" || name === "prices") loadContent();
     if (name === "history") loadHistory();
+    if (name === "stats") loadStats();
     if (name === "settings") loadTg();
     syncSaveBar();
   }
@@ -277,6 +278,57 @@
     try { await api("/password", { method: "POST", body: { current: f.current.value, next: f.next.value } }); f.reset(); m.style.color = "var(--ok)"; m.textContent = "Գաղտնաբառը փոխված է։"; }
     catch (err) { m.style.color = ""; m.textContent = err.message === "weak" ? "Նոր գաղտնաբառը պետք է լինի առնվազն 10 նիշ։" : err.message === "wrong-current" ? "Ներկայիս գաղտնաբառը սխալ է։" : "Չհաջողվեց։"; }
   });
+
+  /* ================= STATS ================= */
+  let statDays = 30;
+  const nf = n => Number(n || 0).toLocaleString("en-US");
+  const DEVICE = { desktop: "Համակարգիչ", mobile: "Հեռախոս", tablet: "Պլանշետ", smartphone: "Հեռախոս" };
+  function barChart(days, series, from) {   /* series: [{ key, map: {date: n}, cls }] */
+    const dates = []; const d0 = new Date(from + "T00:00:00Z");
+    for (let i = 0; i < days; i++) dates.push(new Date(d0.getTime() + i * 864e5).toISOString().slice(0, 10));
+    const W = 600, H = 170, pad = 22, bw = (W - pad) / dates.length, max = Math.max(1, ...series.flatMap(s => dates.map(d => s.map[d] || 0)));
+    const bars = series.map((s, si) => dates.map((d, i) => { const v = s.map[d] || 0, h = (H - 24) * v / max, w = Math.max(1, bw / series.length - 1.5);
+      return v ? `<rect class="${s.cls}" x="${pad + i * bw + si * (bw / series.length)}" y="${H - 18 - h}" width="${w}" height="${h}" rx="1.5"><title>${d}: ${v}</title></rect>` : ""; }).join("")).join("");
+    const step = Math.ceil(dates.length / 6), labels = dates.map((d, i) => i % step ? "" : `<text x="${pad + i * bw}" y="${H - 4}">${d.slice(5)}</text>`).join("");
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img"><line class="ax" x1="${pad}" y1="${H - 18}" x2="${W}" y2="${H - 18}"/><text x="0" y="10">${max}</text>${bars}${labels}</svg>`;
+  }
+  const hlist = (rows, label = x => x) => { if (!rows || !rows.length) return `<p class="muted">Տվյալներ դեռ չկան։</p>`; const m = Math.max(...rows.map(r => r.n));
+    return `<ul class="hlist">${rows.map(r => `<li><span title="${esc(r.k)}">${esc(label(r.k) || "—")}</span><em>${nf(r.n)}</em><i style="width:${Math.max(3, 100 * r.n / m)}%"></i></li>`).join("")}</ul>`; };
+  const delta = (a, b) => { if (!b) return a ? `<small class="up">նոր</small>` : ""; const p = Math.round(100 * (a - b) / b); return `<small class="${p >= 0 ? "up" : "down"}">${p >= 0 ? "+" : ""}${p}% նախորդ ժամանակահատվածի համեմատ</small>`; };
+  const mins = s => { s = Math.round(s || 0); return `${Math.floor(s / 60)}ր ${s % 60}վ`; };
+  async function loadStats() {
+    const body = $("#statsBody"); body.innerHTML = `<p class="muted">Բեռնվում է…</p>`;
+    let d; try { d = await api("/stats?days=" + statDays); } catch (e) { if (e.message !== "auth") body.innerHTML = `<p class="err">Չհաջողվեց բեռնել վիճակագրությունը։</p>`; return; }
+    const L = d.leads, C = d.cf, G = d.ga, map = (arr, k, v) => Object.fromEntries((arr || []).map(x => [x[k], x[v]]));
+    const visits = C.connected && !C.error ? C.visits : (G.connected && !G.error ? G.sessions : 0);
+    let h = `<div class="kpis">
+      <div class="kpi"><small>Հայտեր</small><b>${nf(L.total)}</b>${delta(L.total, L.prevTotal)}</div>
+      ${C.connected && !C.error ? `<div class="kpi"><small>Այցելություններ (Cloudflare)</small><b>${nf(C.visits)}</b><small>${nf(C.views)} էջադիտում</small></div>` : ""}
+      ${G.connected && !G.error ? `<div class="kpi"><small>Օգտատերեր (GA4)</small><b>${nf(G.users)}</b><small>${nf(G.sessions)} սեսիա · ${nf(G.views)} դիտում</small></div>` : ""}
+      ${visits ? `<div class="kpi"><small>Հայտ / այցելություն</small><b>${(100 * L.total / visits).toFixed(1)}%</b><small>քանի այցելությունից է գալիս հայտ</small></div>` : ""}
+      ${G.connected && !G.error ? `<div class="kpi"><small>Ներգրավվածություն (GA4)</small><b>${Math.round(100 * G.engagement)}%</b><small>միջին սեսիա՝ ${mins(G.avgDuration)}</small></div>` : ""}
+    </div>
+    <div class="sgrid"><div class="sbox" style="grid-column:1/-1"><h3>Հայտեր ըստ օրերի</h3>${barChart(d.days, [{ map: map(L.daily, "d", "n"), cls: "bar2" }], d.from)}</div>
+      <div class="sbox"><h3>Հայտերի տեսակներ</h3>${hlist(L.byKind, k => KIND[k] || k)}</div>
+      <div class="sbox"><h3>Կարգավիճակներ</h3>${hlist(L.byStatus, k => STATUS[k] || k)}</div></div>`;
+
+    h += `<div class="src-h"><h3>Cloudflare Web Analytics</h3><span class="tag">բոլոր այցելուները, առանց cookie-ների</span></div>`;
+    if (!C.connected) h += `<div class="note">Միացված չէ։ Անհրաժեշտ է <code>CF_API_TOKEN</code> (Account Analytics: Read)։</div>`;
+    else if (C.error) h += `<div class="note">Սխալ՝ ${esc(C.error)}</div>`;
+    else h += `<div class="sgrid"><div class="sbox" style="grid-column:1/-1"><h3>Այցելություններ և էջադիտումներ ըստ օրերի</h3>${barChart(d.days, [{ map: map(C.daily, "d", "visits"), cls: "bar2" }, { map: map(C.daily, "d", "views"), cls: "bar" }], d.from)}
+      <div class="legend"><span><i style="background:var(--ac)"></i>Այցելություններ</span><span><i style="background:var(--ac2)"></i>Էջադիտումներ</span></div></div>
+      <div class="sbox"><h3>Աղբյուրներ <small>· ուղիղ մուտք՝ ${nf(C.direct)}</small></h3>${hlist(C.sources)}</div><div class="sbox"><h3>Երկրներ</h3>${hlist(C.countries)}</div>
+      <div class="sbox"><h3>Սարքեր</h3>${hlist(C.devices, k => DEVICE[k] || k)}</div><div class="sbox"><h3>Էջեր</h3>${hlist(C.pages)}</div></div>`;
+
+    h += `<div class="src-h"><h3>Google Analytics 4</h3><span class="tag">միայն cookie-ներ ընդունած այցելուները</span></div>`;
+    if (!G.connected) h += `<div class="note">Միացված չէ։ Անհրաժեշտ են <code>GA_SA_KEY</code> (service account) և <code>GA_PROPERTY_ID</code>։</div>`;
+    else if (G.error) h += `<div class="note">Սխալ՝ ${esc(G.error)}</div>`;
+    else h += `<div class="sgrid"><div class="sbox" style="grid-column:1/-1"><h3>Օգտատերեր և սեսիաներ ըստ օրերի</h3>${barChart(d.days, [{ map: map(G.daily, "d", "users"), cls: "bar2" }, { map: map(G.daily, "d", "sessions"), cls: "bar" }], d.from)}
+      <div class="legend"><span><i style="background:var(--ac)"></i>Օգտատերեր</span><span><i style="background:var(--ac2)"></i>Սեսիաներ</span></div></div>
+      <div class="sbox"><h3>Աղբյուր / միջոց</h3>${hlist(G.sources)}</div><div class="sbox"><h3>Երկրներ</h3>${hlist(G.countries)}</div><div class="sbox"><h3>Սարքեր</h3>${hlist(G.devices, k => DEVICE[k] || k)}</div></div>`;
+    body.innerHTML = h;
+  }
+  $("#periodChips").addEventListener("click", e => { const b = e.target.closest("button[data-days]"); if (!b) return; statDays = +b.dataset.days; $$("#periodChips button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); loadStats(); });
 
   /* ---------------- Telegram ---------------- */
   async function loadTg() {

@@ -18,7 +18,9 @@
 	"vars": {
 		"LEAD_FROM": "leads@notify.vrm.am",
 		"GITHUB_REPO": "ghazaryanrom1995-ctrl/VRM",
-		"GITHUB_BRANCH": "main"
+		"GITHUB_BRANCH": "main",
+		"CF_ACCOUNT_ID": "275db7148c6f047258f2762c593a030c",
+		"CF_RUM_SITE_TAG": "8204389fab0a4641ac81d1745b7c8857"
 	}
-	// Secrets (set in the dashboard or with `wrangler secret put`): LEAD_TO, IP_SALT, ADMIN_PASS_HASH, ADMIN_SESSION_KEY, GITHUB_TOKEN, optional TURNSTILE_SECRET
+	// Secrets (set in the dashboard or with `wrangler secret put`): LEAD_TO, IP_SALT, ADMIN_PASS_HASH, ADMIN_SESSION_KEY, GITHUB_TOKEN, TG_BOT_TOKEN, CF_API_TOKEN, GA_SA_KEY, GA_PROPERTY_ID, optional TURNSTILE_SECRET
 }
