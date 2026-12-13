@@ -20,6 +20,7 @@
   const TX = {
     hy: {
       heroCta2: "Ստանալ անվճար մակետ",
+      kase: {"e": "ԻՆՉՊԵՍ ԵՆՔ ԱՇԽԱՏՈՒՄ", "t": "Ինչպես կանեինք ձեր ոլորտի համար", "d": "Ներկայացված նախագծերը կոնցեպտներ են։ Ահա թե ինչպես նույն մոտեցումը կկիրառենք ձեր բիզնեսի համար՝ օրինակ սրճարանի, գեղեցկության սրահի կամ խանութի։", "s": [{"t": "Վերլուծություն", "d": "Ուսումնասիրում ենք ձեր հաճախորդներին, մրցակիցներին և այն, ինչ պետք է անի կայքը՝ ամրագրում, պատվեր կամ զանգ։"}, {"t": "Կառուցվածք", "d": "Կազմում ենք էջերը և բաժինները ձեր ոլորտի համար՝ մենյու, ծառայություններ, գներ, պատկերասրահ, կապ։"}, {"t": "Դիզայն և մակետ", "d": "72 ժամում պատրաստում ենք գլխավոր էջի անվճար նախնական մակետը, որպեսզի տեսնեք արդյունքը մինչև որոշում կայացնելը։"}], "a1": "Տեսնել ոլորտների օրինակները", "a2": "Ստանալ անվճար մակետ"},
       heroNote: "Անվճար նախնական մակետ 72 ժամում · առանց կանխավճարի և պարտավորության",
       navFree: "Անվճար մակետ",
       logos: "Մեր լոգոները",
@@ -44,6 +45,7 @@
     },
     en: {
       heroCta2: "Get a free mockup",
+      kase: {"e": "HOW WE WORK", "t": "How we would do it for your industry", "d": "The projects shown are concepts. Here is how we apply the same approach to your business — for example a café, a beauty salon or a shop.", "s": [{"t": "Research", "d": "We study your customers, your competitors and what the website must do: bookings, orders or calls."}, {"t": "Structure", "d": "We plan the pages and sections for your industry: menu, services, prices, gallery, contact."}, {"t": "Design and mockup", "d": "Within 72 hours we prepare a free preliminary homepage mockup, so you see the result before you decide."}], "a1": "See industry examples", "a2": "Get a free mockup"},
       heroNote: "Free preliminary mockup in 72 hours · no advance payment, no obligation",
       navFree: "Free mockup",
       logos: "Our logos",
@@ -68,6 +70,7 @@
     },
     ru: {
       heroCta2: "Получить бесплатный макет",
+      kase: {"e": "КАК МЫ РАБОТАЕМ", "t": "Как мы сделали бы это для вашей сферы", "d": "Показанные проекты — концепты. Вот как мы применим тот же подход к вашему бизнесу — например, к кафе, салону красоты или магазину.", "s": [{"t": "Анализ", "d": "Изучаем ваших клиентов, конкурентов и то, что должен делать сайт: запись, заказ или звонок."}, {"t": "Структура", "d": "Планируем страницы и разделы для вашей сферы: меню, услуги, цены, галерея, контакты."}, {"t": "Дизайн и макет", "d": "За 72 часа готовим бесплатный предварительный макет главной страницы, чтобы вы увидели результат до решения."}], "a1": "Смотреть примеры по сферам", "a2": "Получить бесплатный макет"},
       heroNote: "Бесплатный предварительный макет за 72 часа · без предоплаты и обязательств",
       navFree: "Бесплатный макет",
       logos: "Наши логотипы",
@@ -135,6 +138,15 @@
       const mBtn = $("button.btn", msg); if (mBtn && !$("svg", mBtn)) mBtn.insertAdjacentHTML("afterbegin", ICON.mail);
       if (mBtn) mBtn.insertAdjacentHTML("afterend", `<a class="btn btn-ghost btn-sm cm-wa" target="_blank" rel="noopener noreferrer" data-track="cta_click" data-track-label="whatsapp_cta">${ICON.wa}<span data-i18n="v3.wa"></span></a>`);
       const act = D.createElement("div"); act.className = "cm-acts"; if (mBtn) { mBtn.before(act); act.append(mBtn, $(".cm-wa", msg)); }
+    }
+
+
+    /* work page: "how we would do it for your industry" */
+    const wk = $("#work");
+    if (wk && !$("#v3Case")) {
+      wk.insertAdjacentHTML("beforeend", `<div class="container v3-case" id="v3Case"><div class="v3-case-h"><span class="eyebrow" data-i18n="v3.kase.e"></span><h3 data-i18n="v3.kase.t"></h3><p data-i18n="v3.kase.d"></p></div>
+        <ol class="v3-case-s">${[0, 1, 2].map(i => `<li><span class="v3-case-n">0${i + 1}</span><b data-i18n="v3.kase.s.${i}.t"></b><span data-i18n="v3.kase.s.${i}.d"></span></li>`).join("")}</ol>
+        <div class="v3-case-a"><a class="btn btn-primary btn-sm" href="#industries" data-sec="industries" data-track="cta_click" data-track-label="work_case_industries"><span data-i18n="v3.kase.a1"></span></a><button type="button" class="btn btn-ghost btn-sm" data-fo-open data-fo-src="work_case"><span data-i18n="v3.kase.a2"></span></button></div></div>`);
     }
 
     /* start page: quick contact instead of the long configurator */

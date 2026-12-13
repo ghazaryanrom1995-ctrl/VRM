@@ -69,3 +69,15 @@ html[data-theme=light] .cm-ic.is-ig{color:#0b1512}
 .v3-dur{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:3px 10px;border-radius:999px;border:1px solid var(--line-2);font-size:12.5px;font-weight:600;color:var(--text-2)}
 .v3-dur::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--vc30,#A8DED3)}
 .v3-durnote{margin:18px auto 0;max-width:70ch;text-align:center;font-size:13px;color:var(--text-2)}
+
+/* ---------- work page: how we would do it for your industry ---------- */
+.v3-case{margin-top:clamp(40px,6vw,80px);padding-block:clamp(28px,4vw,48px);border-top:1px solid var(--line)}
+.v3-case-h{max-width:70ch}
+.v3-case-h h3{margin:10px 0 8px;font-size:clamp(22px,2.4vw,30px)}
+.v3-case-h p{margin:0;color:var(--text-2);line-height:1.6}
+.v3-case-s{list-style:none;padding:0;margin:26px 0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.v3-case-s li{display:grid;gap:6px;padding:18px;border-radius:16px;border:1px solid var(--line-2);background:var(--vc76,rgba(255,255,255,.04))}
+.v3-case-s b{font-size:16px}
+.v3-case-s li>span:last-child{color:var(--text-2);font-size:14px;line-height:1.55}
+.v3-case-n{font:700 13px/1 var(--f-head,inherit);letter-spacing:.12em;color:var(--vc30,#A8DED3)}
+.v3-case-a{display:flex;flex-wrap:wrap;gap:10px}
