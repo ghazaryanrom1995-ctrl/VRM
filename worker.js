@@ -198,6 +198,8 @@ async function handleLead(req, env, ctx) {
   return json(200, { ok: true, id: lead.id }, cors);
 }
 
+const SPA_ROUTE = /^\/(services|work|process|pricing|free|about|start|privacy|terms|(service|project)\/[a-z0-9]+)\/?$/i;
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -209,6 +211,12 @@ export default {
       const res = await env.ASSETS.fetch(req), h = new Headers(res.headers);
       h.set("x-robots-tag", "noindex, nofollow"); h.set("cache-control", "no-store"); h.set("x-frame-options", "DENY"); h.set("referrer-policy", "same-origin");
       return new Response(res.body, { status: res.status, headers: h });
+    }
+    /* v4: real page URLs (/services, /service/web …) get index.html; the page script picks the route from the path */
+    if ((req.method === "GET" || req.method === "HEAD") && SPA_ROUTE.test(url.pathname)) {
+      const res = await env.ASSETS.fetch(new Request(new URL("/", url), req)), h = new Headers(res.headers);
+      h.set("cache-control", "public, max-age=0, must-revalidate");
+      return new Response(req.method === "HEAD" ? null : res.body, { status: res.status, headers: h });
     }
     return env.ASSETS.fetch(req);
   }
