@@ -149,13 +149,7 @@
         <div class="v3-case-a"><a class="btn btn-primary btn-sm" href="#industries" data-sec="industries" data-track="cta_click" data-track-label="work_case_industries"><span data-i18n="v3.kase.a1"></span></a><button type="button" class="btn btn-ghost btn-sm" data-fo-open data-fo-src="work_case"><span data-i18n="v3.kase.a2"></span></button></div></div>`);
     }
 
-    /* start page: quick contact instead of the long configurator */
-    const cfg = $("#configurator .container") || $("#configurator");
-    if (cfg && !$("#v3Quick")) {
-      cfg.insertAdjacentHTML("afterbegin", `<div class="v3-quick" id="v3Quick"><div><h3 data-i18n="v3.quickT"></h3><p data-i18n="v3.quickD"></p></div>
-        <div class="v3-quick-a"><button type="button" class="btn btn-primary btn-sm" data-v3-msg data-track="cta_click" data-track-label="quick_message">${ICON.mail}<span data-i18n="v3.quickMsg"></span></button>
-        <a class="btn btn-ghost btn-sm cm-wa" target="_blank" rel="noopener noreferrer" data-track="cta_click" data-track-label="whatsapp_quick">${ICON.wa}<span data-i18n="v3.wa"></span></a></div></div>`);
-    }
+    /* start page quick-contact box (#v3Quick) removed at the owner's request (2026-12-14) */
 
     /* services page: filters (business / online sales / personal) */
     const sx = $("#svcX");
