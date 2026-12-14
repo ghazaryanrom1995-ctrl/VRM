@@ -35,14 +35,10 @@
 <!-- Favicon: PLACEHOLDER inline SVG ("V" in brand colours). Swap for the real logo files later:
      <link rel="icon" href="/favicon.svg" type="image/svg+xml"> <link rel="apple-touch-icon" href="/apple-touch-icon.png"> (180x180) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B2B26'/%3E%3Cpath d='M17 18h8l7 20 7-20h8L36 47h-8z' fill='%23F2F4F3'/%3E%3C/svg%3E">
-<!-- Fonts: preconnect + non-render-blocking stylesheet (print→all swap). display=swap keeps text visible while fonts load.
-     Families kept: Space Grotesk (Latin headings), Manrope (only used for Cyrillic headings: Space Grotesk has no Cyrillic),
-     Inter (body), Noto Sans Armenian (all Armenian text). Weight 700 of Inter was never requested; nothing removed visually. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
-<noscript></noscript>
+<!-- Fonts: self-hosted (assets/fonts, Fontsource, OFL). Space Grotesk (Latin headings), Manrope (Cyrillic headings), Inter (body), Noto Sans Armenian (Armenian). font-display: swap; the browser downloads only the scripts a page uses (unicode-range). -->
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/noto-sans-armenian-armenian-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/noto-sans-armenian-armenian-600-normal.woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/fonts.css">
 <script type="application/ld+json" id="ldOrg">{"@context":"https://schema.org","@type":"Organization","name":"VRM","slogan":"Value Results Mastery","description":"Premium digital agency: custom websites, landing pages, UI/UX design and e-commerce.","sameAs":["https://instagram.com/vrm.webstudio"]}</script>
 
 <link rel="stylesheet" href="assets/css/style-1.css">
