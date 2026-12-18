@@ -148,7 +148,8 @@ async function handleLead(req, env, ctx) {
   if (!KINDS.has(lead.kind) || !lead.name || !lead.consent) return json(422, { ok: false, error: "invalid" }, cors);
   if (lead.email && !EMAIL_RE.test(lead.email)) return json(422, { ok: false, error: "invalid" }, cors);
   if (!lead.email && !lead.phone) return json(422, { ok: false, error: "invalid" }, cors);
-  if (lead.kind !== "free_design_preview" && !lead.email) return json(422, { ok: false, error: "invalid" }, cors);
+  if (lead.kind === "contact" && !lead.email) return json(422, { ok: false, error: "invalid" }, cors);   /* v5: project requests may come with a phone only */
+  if (!lead.email && lead.phone.replace(/\D/g, "").length < 8) return json(422, { ok: false, error: "invalid" }, cors);
 
   const ip = req.headers.get("cf-connecting-ip") || "";
   if (!(await verifyTurnstile(env, str(p["cf-turnstile-response"], 4096), ip))) return json(400, { ok: false, error: "captcha" }, cors);

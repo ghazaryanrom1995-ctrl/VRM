@@ -2560,11 +2560,25 @@ const TICONS = {
   invite: '<svg viewBox="0 0 100 52"><rect class="ts" x="28" y="12" width="44" height="32" rx="4"/><path class="ts" d="m28 14 22 16 22-16"/><rect class="ts" x="36" y="4" width="28" height="16" rx="2"/></svg>',
   cv: '<svg viewBox="0 0 100 52"><rect class="ts" x="32" y="4" width="36" height="44" rx="4"/><circle class="ts" cx="43" cy="15" r="4.5"/><path class="ts" d="M52 13h10M52 18h6M39 28h22M39 34h16M39 40h20"/></svg>'
 };
+/* v5: one-screen inquiry form — texts (kept here so the dictionaries above stay untouched) */
+(function () {
+  const X = {
+    hy: { cfg: { eyebrow: "ՀԱՅՏ", lead: "Ընտրեք, թե ինչ եք ուզում, թողեք անունն ու հեռախոսը կամ էլ. փոստը. մենք կկապվենք 24 ժամվա ընթացքում։", submit: "Ուղարկել հայտը" }, groups: { what: "Ի՞նչ եք ուզում ստեղծել" },
+      form: { contact: "Հեռախոս կամ էլ. փոստ", contactPh: "+374 XX XXX XXX կամ name@mail.com", note: "Մի քանի բառ նախագծի մասին", name1: "Անուն", errContact: "Գրեք հեռախոսահամար կամ էլ. փոստ", errContactBad: "Ստուգեք հեռախոսահամարը կամ էլ. փոստը" } },
+    en: { cfg: { eyebrow: "REQUEST", lead: "Pick what you need and leave your name and phone or email — we will get back to you within 24 hours.", submit: "Send request" }, groups: { what: "What would you like to create?" },
+      form: { contact: "Phone or email", contactPh: "+374 XX XXX XXX or name@mail.com", note: "A few words about the project", name1: "Name", errContact: "Enter a phone number or an email", errContactBad: "Check the phone number or email" } },
+    ru: { cfg: { eyebrow: "ЗАЯВКА", lead: "Выберите, что вам нужно, и оставьте имя и телефон или почту — мы свяжемся с вами в течение 24 часов.", submit: "Отправить заявку" }, groups: { what: "Что вы хотите создать?" },
+      form: { contact: "Телефон или эл. почта", contactPh: "+374 XX XXX XXX или name@mail.com", note: "Пара слов о проекте", name1: "Имя", errContact: "Укажите телефон или эл. почту", errContactBad: "Проверьте телефон или эл. почту" } }
+  };
+  Object.keys(X).forEach(l => { const L = I18N[l]; if (!L) return; Object.assign(L.cfg, X[l].cfg); L.cfg.groups = Object.assign({}, L.cfg.groups, X[l].groups); L.form = Object.assign({}, L.form, X[l].form); });
+})();
+const PHONE_OK = v => v.replace(/\D/g, "").length >= 8 && /^[+\d\s()\-]{8,24}$/.test(v);
 function buildConfigurator() {
   const opt = (g, v) => `<button class="opt" type="button" data-g="${g}" data-v="${v}" aria-pressed="false" data-i18n="cfg.opts.${g}.${v}"></button>`;
   const grp = (g, n, body, only) => `<div class="grp"${only ? ` data-only="${only}"` : ""} data-g-wrap="${g}"><h4><span data-i18n="cfg.groups.${g}"></span><em>${n}</em></h4>${body}</div>`;
   const sw = (g, key) => `<button class="sw" type="button" data-sw="${g}" aria-pressed="false"><span class="tr"></span><span data-i18n="cfg.${key}"></span></button>`;
-  const panels = [
+  const typeGrp = `<div class="grp" data-g-wrap="type"><h4><span data-i18n="cfg.groups.what"></span></h4><div class="tcards">${CFG.type.map(v => `<button class="tcard" type="button" data-g="type" data-v="${v}" aria-pressed="false">${TICONS[v]}<span data-i18n="cfg.opts.type.${v}"></span></button>`).join("")}</div></div>`;
+  const old = [
     grp("type", "01", `<div class="tcards">${CFG.type.map(v => `<button class="tcard" type="button" data-g="type" data-v="${v}" aria-pressed="false">${TICONS[v]}<span data-i18n="cfg.opts.type.${v}"></span></button>`).join("")}</div>`) +
     grp("pages", "02", `<div class="opts">${CFG.pages.map(v => opt("pages", v)).join("")}</div>`, "site") +
     grp("event", "02", `<div class="opts">${CFG.event.map(v => opt("event", v)).join("")}</div>`, "invite") +
@@ -2581,20 +2595,21 @@ function buildConfigurator() {
     grp("maint", "01", `<div class="opts">${CFG.maint.map(v => opt("maint", v)).join("")}</div>`, "site") +
     grp("budget", "02", `<div class="opts">${CFG.budget.map(v => opt("budget", v)).join("")}</div>`) +
     grp("launch", "03", `<div class="opts"><input class="date" id="cfgDate" type="date" aria-labelledby="cfgDateLbl"><button class="opt" type="button" data-flex="1" aria-pressed="false" data-i18n="cfg.flexible"></button></div><span id="cfgDateLbl" class="sr" data-i18n="cfg.groups.launch"></span>`),
+    ""
+  ];
+  const panels = [typeGrp +
     `<div class="frm">
-      <div class="fld" data-f="name"><label for="c-name" data-i18n="form.name"></label><input id="c-name" name="name" autocomplete="name" maxlength="120"><div class="msg" role="alert"></div></div>
-      <div class="fld" data-f="email"><label for="c-email" data-i18n="form.email"></label><input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160"><div class="msg" role="alert"></div></div>
-      <div class="fld"><label for="c-phone"><span data-i18n="form.phone"></span><i data-i18n="form.optional"></i></label><input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40"></div>
-      <div class="fld"><label for="c-company"><span data-i18n="form.company"></span><i data-i18n="form.optional"></i></label><input id="c-company" name="company" autocomplete="organization" maxlength="120"></div>
-      <div class="fld full"><label for="c-pkg" data-i18n="form.pkg"></label><select id="c-pkg" name="pkg"></select></div>
-      <div class="fld full" data-f="message"><label for="c-msg" data-i18n="form.message"></label><textarea id="c-msg" name="message" maxlength="3000"></textarea><div class="msg" role="alert"></div></div>
+      <div class="fld" data-f="name"><label for="c-name" data-i18n="form.name1"></label><input id="c-name" name="name" autocomplete="name" maxlength="120"><div class="msg" role="alert"></div></div>
+      <div class="fld" data-f="contact"><label for="c-contact" data-i18n="form.contact"></label><input id="c-contact" name="contact" type="text" autocomplete="tel" maxlength="160" data-i18n-ph="form.contactPh"><div class="msg" role="alert"></div></div>
+      <input type="hidden" name="email"><input type="hidden" name="phone"><input type="hidden" name="company"><select id="c-pkg" name="pkg" hidden aria-hidden="true" tabindex="-1"></select>
+      <div class="fld full" data-f="message"><label for="c-msg"><span data-i18n="form.note"></span><i data-i18n="form.optional"></i></label><textarea id="c-msg" name="message" maxlength="3000" rows="3"></textarea><div class="msg" role="alert"></div></div>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <div class="fld full" data-f="consent"><label class="chk"><input type="checkbox" id="c-consent" name="consent"><span class="bx">${icon("check")}</span><span><span data-i18n="form.consent"></span> <a href="#privacy" data-route="privacy" data-i18n="form.privacy"></a><span data-i18n="form.end"></span></span></label><div class="msg" role="alert"></div></div>
       <div class="full ts-box" data-ts></div>
-      <div class="full alert" id="cfgErr" role="alert"></div></div>`
-  ];
+      <div class="full alert" id="cfgErr" role="alert"></div></div>`,
+    old.join("")];
   $("#cfgMain").innerHTML = `<div id="cfgBody"><div class="steps" id="steps">${[0, 1, 2, 3].map(i => `<div class="stp" data-s="${i}"><b>${i + 1}</b><span id="stpl-${i}" data-i18n="cfg.steps.${i}"></span></div>`).join("")}</div>
-    <form id="cfgForm" novalidate>${panels.map((p, i) => `<div class="sp" data-sp="${i}" tabindex="-1" role="group" aria-labelledby="stpl-${i}">${p}</div>`).join("")}
+    <form id="cfgForm" class="one" novalidate>${panels.map((p, i) => `<div class="sp" data-sp="${i}" tabindex="-1"${i ? " hidden" : ""} role="group" aria-labelledby="stpl-0">${p}</div>`).join("")}
       <p class="stepmsg" id="stepMsg" role="alert"></p>
       <div class="cfg-nav"><button class="btn btn-ghost" type="button" id="cfgBack"><span data-i18n="cfg.back"></span></button><span class="cnt" id="cfgCnt" aria-live="polite"></span><button class="btn btn-primary glow" type="button" id="cfgNext"><span id="cfgNextTxt" data-i18n="cfg.next"></span>${icon("arrow", "ic ic-arrow")}</button></div>
     </form></div>
@@ -2650,12 +2665,12 @@ function onCfgClick(e) {
   $("#stepMsg").textContent = ""; syncConfigUI();
 }
 function showStep(n, anim = true) {
-  step = clamp(n, 0, 3);
+  step = 0;
   $$("#cfgForm .sp").forEach(p => p.classList.toggle("on", +p.dataset.sp === step));
   $$("#steps .stp").forEach(p => { const i = +p.dataset.s; p.classList.toggle("on", i === step); p.classList.toggle("done", i < step); });
   $("#steps").style.setProperty("--sp", step / 3);
   $("#cfgBack").style.visibility = step === 0 ? "hidden" : "visible";
-  const last = step === 3; $("#cfgNextTxt").dataset.i18n = last ? "cfg.submit" : "cfg.next"; $("#cfgNextTxt").textContent = t(last ? "cfg.submit" : "cfg.next");
+  const last = true; $("#cfgNextTxt").dataset.i18n = last ? "cfg.submit" : "cfg.next"; $("#cfgNextTxt").textContent = t(last ? "cfg.submit" : "cfg.next");
   $("#cfgCnt").textContent = t("cfg.stepOf").replace("{n}", step + 1).replace("{total}", 4);
   $$("#steps .stp").forEach(p => { if (+p.dataset.s === step) p.setAttribute("aria-current", "step"); else p.removeAttribute("aria-current"); });
   $("#stepMsg").textContent = ""; syncConfigUI(); buildPkgSelect();
@@ -2665,10 +2680,7 @@ function showStep(n, anim = true) {
 }
 function stepValid() {
   const s = cfgState;
-  if (step === 0 && !s.type) { $("#stepMsg").textContent = t(cfgKind() === "site" ? "cfg.errStep1" : "cfg.errStepSvc"); return false; }
-  if (step === 0 && cfgKind() === "site" && !s.pages) { $("#stepMsg").textContent = t("cfg.errStep1"); return false; }
-  if (step === 2 && !s.budget) { $("#stepMsg").textContent = t("cfg.errStep3"); return false; }
-  return true;
+  return true;   /* v5: nothing is required before the contact fields */
 }
 
 /* ------------------------------ lead submission ------------------------------ */
@@ -2676,6 +2688,14 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const genRef = () => "VRM-" + Date.now().toString(36).toUpperCase().slice(-5) + Math.random().toString(36).slice(2, 5).toUpperCase();
 function validate(f, withConsent = true) {
   const v = n => f.elements[n].value.trim(), e = {};
+  if (f.id === "cfgForm") {
+    if (!v("name")) e.name = t("form.errName");
+    const c = v("contact");
+    if (!c) e.contact = t("form.errContact"); else if (c.includes("@") ? !EMAIL_RE.test(c) : !PHONE_OK(c)) e.contact = t("form.errContactBad");
+    f.elements.email.value = c.includes("@") ? c : ""; f.elements.phone.value = c.includes("@") ? "" : c;
+    if (withConsent && !f.elements.consent.checked) e.consent = t("form.errConsent");
+    return e;
+  }
   if (!v("name")) e.name = t("form.errName");
   if (!v("email")) e.email = t("form.errEmail"); else if (!EMAIL_RE.test(v("email"))) e.email = t("form.errEmailBad");
   if (v("message").length < 10) e.message = t("form.errMsg");
@@ -2746,7 +2766,6 @@ let lastSubmit = 0;
 async function onSubmit(ev) {
   ev.preventDefault();
   const f = $("#cfgForm");
-  if (step !== 3) { if (stepValid()) showStep(step + 1); return; }
   const errs = validate(f); showErrors(f, errs); $("#cfgErr").classList.remove("show");
   const first = Object.keys(errs)[0];
   if (first) { const w = $(`.fld[data-f="${first}"]`, f); (w.querySelector("input,textarea") || w).focus(); return; }
@@ -2824,7 +2843,7 @@ function setLang(l, { write = true, announce = false } = {}) {
   $$(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
   const m = t("meta"); $('meta[name="description"]').setAttribute("content", m.desc); $('meta[property="og:title"]').setAttribute("content", m.title); $('meta[property="og:description"]').setAttribute("content", m.desc);
   buildFooter(); buildPkgSelect(); renderSummary(); setBurgerLabel(); renderCalc();
-  if ($("#cfgNextTxt")) { $("#cfgCnt").textContent = t("cfg.stepOf").replace("{n}", step + 1).replace("{total}", 4); $("#cfgNextTxt").textContent = t(step === 3 ? "cfg.submit" : "cfg.next"); }
+  if ($("#cfgNextTxt")) { $("#cfgCnt").textContent = t("cfg.stepOf").replace("{n}", step + 1).replace("{total}", 4); $("#cfgNextTxt").textContent = t("cfg.submit"); } $$("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   if (!isPage(route.name)) renderRoute(); else { document.title = pageTitle(route.name); updateHead(m.desc); }
   store.set(CONFIG.storage.lang, l); if (write) writeHash(true); syncLangQuery(); fixLinks(document); if (announce) track("language_change", { language: l });
 }
@@ -3002,7 +3021,7 @@ document.addEventListener("click", e => {
   const fq = e.target.closest(".fq > button"); if (fq) { toggleFaq(fq); return; }
   if (e.target.closest("#askBtn") || e.target.closest("#msgBtn")) { openDlg(); return; }
   const pk = e.target.closest(".pc"); if (pk && !e.target.closest("button")) { setPackage(pk.dataset.pkg); return; }
-  if (e.target.closest("#cfgNext")) { const f = $("#cfgForm"); if (step === 3) f.requestSubmit ? f.requestSubmit() : onSubmit(e); else if (stepValid()) showStep(step + 1); return; }
+  if (e.target.closest("#cfgNext")) { const f = $("#cfgForm"); if (true) f.requestSubmit ? f.requestSubmit() : onSubmit(e); else if (stepValid()) showStep(step + 1); return; }
   if (e.target.closest("#cfgBack")) { showStep(step - 1); return; }
   if (e.target.closest("#cfgForm")) { onCfgClick(e); return; }
   if (e.target.closest("#cfgReset")) { cfgState = cfgDefault(); cfgDone = false; setPackage(""); showStep(0, false); return; }

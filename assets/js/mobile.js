@@ -12,7 +12,7 @@
   function tx(k){var l=(document.documentElement.lang||"hy").slice(0,2);return (L[l]||L.hy)[k];}
   function tr(ev,p){try{if(typeof window.track==="function")window.track(ev,p||{});}catch(e){}}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-  function curPage(){var a=$(".nav-links a.on");return a?a.getAttribute("data-route"):"";}
+  function curPage(){try{if(typeof route!=="undefined"&&route&&route.name)return route.name;}catch(e){}var a=$(".nav-links a.on");return a?a.getAttribute("data-route"):"";}
   function ctaText(){var s=$('[data-track-label="nav_start"] span');return s?s.textContent.trim():"Start";}
   function goStart(label){
     tr("cta_click",{label:label});

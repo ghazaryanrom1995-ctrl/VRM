@@ -47,7 +47,7 @@ test("free mockup request may come with a phone only", async () => {
 });
 test("invalid leads are rejected", async () => {
   for (const b of [{ ...valid, consent: false }, { ...valid, name: "" }, { ...valid, kind: "other" }, { ...valid, email: "bad" },
-    { kind: "contact", name: "A", phone: "123", consent: true }, { kind: "configurator", name: "A", consent: true }]) {
+    { kind: "contact", name: "A", phone: "123", consent: true }, { kind: "configurator", name: "A", consent: true }, { kind: "configurator", name: "A", phone: "12", consent: true }]) {
     const e = env(); const r = await post(e, b); assert.equal(r.status, 422, JSON.stringify(b)); assert.equal(e.calls.sql.length, 0);
   }
 });
@@ -67,4 +67,8 @@ test("rate limit: 6th lead from the same address within 10 minutes is refused", 
 test("nothing works → 500 so the form can show an error", async () => {
   const e = env({ DB: undefined, LEAD_MAIL: { send: async () => { throw new Error("down"); } } });
   assert.equal((await post(e, valid)).status, 500);
+});
+test("project request may come with a phone only", async () => {
+  const e = env(); const r = await post(e, { kind: "configurator", name: "A", phone: "+374 43 886616", consent: true }); assert.equal(r.status, 200);
+  assert.equal(e.calls.mail.length, 1); assert.equal(e.calls.mail[0].replyTo, undefined);
 });

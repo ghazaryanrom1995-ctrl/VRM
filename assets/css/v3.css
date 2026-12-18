@@ -84,3 +84,18 @@ html[data-theme=light] .cm-ic.is-ig{color:#0b1512}
 .foot .lbl,.pv-url{color:var(--text-2)}
 html[data-theme=light] .nav .lang button:not([aria-pressed="true"]){color:#4a5551!important}
 .foot h2.fh{margin:0 0 18px;font:600 11px/1 var(--f-body);letter-spacing:.24em;text-transform:uppercase;color:var(--text-2)}
+
+/* v5 · one-screen inquiry form: no steps, no side summary */
+#configurator .steps, #cfgBack, #cfgCnt, #cfgSum { display: none !important; }
+#configurator .cfg { grid-template-columns: 1fr !important; max-width: 860px; margin-inline: auto; }
+#cfgForm.one .cfg-nav { justify-content: flex-end; }
+#cfgForm.one .grp { margin-bottom: 22px; }
+#cfgForm.one textarea { min-height: 84px; }
+@media (max-width: 640px) { #cfgForm.one .cfg-nav .btn { width: 100%; justify-content: center; } }
+#cfgForm.one .tcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { #cfgForm.one .tcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#cfgForm.one .tcard span { overflow-wrap: anywhere; }
+#cfgForm.one .frm { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) { #cfgForm.one .frm { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+#cfgForm.one .frm input, #cfgForm.one .frm textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+@media (max-width: 639px) { #cfgForm.one .tcard { padding-left: 10px; padding-right: 10px; } #cfgForm.one .tcard span { font-size: 12.5px; overflow-wrap: anywhere; } }
