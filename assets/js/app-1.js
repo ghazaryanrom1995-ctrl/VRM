@@ -2564,11 +2564,11 @@ const TICONS = {
 (function () {
   const X = {
     hy: { cfg: { eyebrow: "ՀԱՅՏ", lead: "Ընտրեք, թե ինչ եք ուզում, թողեք անունն ու հեռախոսը կամ էլ. փոստը. մենք կկապվենք 24 ժամվա ընթացքում։", submit: "Ուղարկել հայտը" }, groups: { what: "Ի՞նչ եք ուզում ստեղծել" },
-      form: { contact: "Հեռախոս կամ էլ. փոստ", contactPh: "+374 XX XXX XXX կամ name@mail.com", note: "Մի քանի բառ նախագծի մասին", name1: "Անուն", errContact: "Գրեք հեռախոսահամար կամ էլ. փոստ", errContactBad: "Ստուգեք հեռախոսահամարը կամ էլ. փոստը" } },
+      form: { contact: "Հեռախոս կամ էլ. փոստ", contactPh: "+374 XX XXX XXX կամ name@mail.com", note: "Մի քանի բառ նախագծի մասին", name1: "Անուն", reqNote: "պարտադիր դաշտեր", errContact: "Գրեք հեռախոսահամար կամ էլ. փոստ", errContactBad: "Ստուգեք հեռախոսահամարը կամ էլ. փոստը" } },
     en: { cfg: { eyebrow: "REQUEST", lead: "Pick what you need and leave your name and phone or email — we will get back to you within 24 hours.", submit: "Send request" }, groups: { what: "What would you like to create?" },
-      form: { contact: "Phone or email", contactPh: "+374 XX XXX XXX or name@mail.com", note: "A few words about the project", name1: "Name", errContact: "Enter a phone number or an email", errContactBad: "Check the phone number or email" } },
+      form: { contact: "Phone or email", contactPh: "+374 XX XXX XXX or name@mail.com", note: "A few words about the project", name1: "Name", reqNote: "required fields", errContact: "Enter a phone number or an email", errContactBad: "Check the phone number or email" } },
     ru: { cfg: { eyebrow: "ЗАЯВКА", lead: "Выберите, что вам нужно, и оставьте имя и телефон или почту — мы свяжемся с вами в течение 24 часов.", submit: "Отправить заявку" }, groups: { what: "Что вы хотите создать?" },
-      form: { contact: "Телефон или эл. почта", contactPh: "+374 XX XXX XXX или name@mail.com", note: "Пара слов о проекте", name1: "Имя", errContact: "Укажите телефон или эл. почту", errContactBad: "Проверьте телефон или эл. почту" } }
+      form: { contact: "Телефон или эл. почта", contactPh: "+374 XX XXX XXX или name@mail.com", note: "Пара слов о проекте", name1: "Имя", reqNote: "обязательные поля", errContact: "Укажите телефон или эл. почту", errContactBad: "Проверьте телефон или эл. почту" } }
   };
   Object.keys(X).forEach(l => { const L = I18N[l]; if (!L) return; Object.assign(L.cfg, X[l].cfg); L.cfg.groups = Object.assign({}, L.cfg.groups, X[l].groups); L.form = Object.assign({}, L.form, X[l].form); });
 })();
@@ -2598,13 +2598,13 @@ function buildConfigurator() {
     ""
   ];
   const panels = [typeGrp +
-    `<div class="frm">
-      <div class="fld" data-f="name"><label for="c-name" data-i18n="form.name1"></label><input id="c-name" name="name" autocomplete="name" maxlength="120"><div class="msg" role="alert"></div></div>
-      <div class="fld" data-f="contact"><label for="c-contact" data-i18n="form.contact"></label><input id="c-contact" name="contact" type="text" autocomplete="tel" maxlength="160" data-i18n-ph="form.contactPh"><div class="msg" role="alert"></div></div>
+    `<p class="req-note"><b class="req" aria-hidden="true">*</b> <span data-i18n="form.reqNote"></span></p><div class="frm">
+      <div class="fld" data-f="name"><label for="c-name"><span data-i18n="form.name1"></span><b class="req" aria-hidden="true">*</b></label><input id="c-name" name="name" required aria-required="true" autocomplete="name" maxlength="120"><div class="msg" role="alert"></div></div>
+      <div class="fld" data-f="contact"><label for="c-contact"><span data-i18n="form.contact"></span><b class="req" aria-hidden="true">*</b></label><input id="c-contact" name="contact" required aria-required="true" type="text" autocomplete="tel" maxlength="160" data-i18n-ph="form.contactPh"><div class="msg" role="alert"></div></div>
       <input type="hidden" name="email"><input type="hidden" name="phone"><input type="hidden" name="company"><select id="c-pkg" name="pkg" hidden aria-hidden="true" tabindex="-1"></select>
       <div class="fld full" data-f="message"><label for="c-msg"><span data-i18n="form.note"></span><i data-i18n="form.optional"></i></label><textarea id="c-msg" name="message" maxlength="3000" rows="3"></textarea><div class="msg" role="alert"></div></div>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-      <div class="fld full" data-f="consent"><label class="chk"><input type="checkbox" id="c-consent" name="consent"><span class="bx">${icon("check")}</span><span><span data-i18n="form.consent"></span> <a href="#privacy" data-route="privacy" data-i18n="form.privacy"></a><span data-i18n="form.end"></span></span></label><div class="msg" role="alert"></div></div>
+      <div class="fld full" data-f="consent"><label class="chk"><input type="checkbox" id="c-consent" name="consent" required aria-required="true"><span class="bx">${icon("check")}</span><span><b class="req" aria-hidden="true">*</b> <span data-i18n="form.consent"></span> <a href="#privacy" data-route="privacy" data-i18n="form.privacy"></a><span data-i18n="form.end"></span></span></label><div class="msg" role="alert"></div></div>
       <div class="full ts-box" data-ts></div>
       <div class="full alert" id="cfgErr" role="alert"></div></div>`,
     old.join("")];

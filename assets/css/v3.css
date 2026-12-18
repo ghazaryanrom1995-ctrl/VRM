@@ -99,3 +99,12 @@ html[data-theme=light] .nav .lang button:not([aria-pressed="true"]){color:#4a555
 @media (min-width: 700px) { #cfgForm.one .frm { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 #cfgForm.one .frm input, #cfgForm.one .frm textarea { width: 100%; min-width: 0; box-sizing: border-box; }
 @media (max-width: 639px) { #cfgForm.one .tcard { padding-left: 10px; padding-right: 10px; } #cfgForm.one .tcard span { font-size: 12.5px; overflow-wrap: anywhere; } }
+/* required fields: red-accent asterisk + brighter label + clear border */
+#cfgForm .req { color: #ff6b6b; font-weight: 800; margin-left: 4px; font-style: normal; font-size: 1.35em; line-height: 0; vertical-align: -.12em; }
+#cfgForm .chk .req { margin: 0 2px 0 0; }
+#cfgForm .req-note { font-size: 13px; opacity: .8; margin: 0 0 14px; }
+#cfgForm .req-note .req { margin: 0; }
+#cfgForm.one .fld[data-f="name"] input, #cfgForm.one .fld[data-f="contact"] input { border-color: rgba(255, 255, 255, .28); }
+html.light #cfgForm.one .fld[data-f="name"] input, html.light #cfgForm.one .fld[data-f="contact"] input,
+[data-theme="light"] #cfgForm.one .fld[data-f="name"] input, [data-theme="light"] #cfgForm.one .fld[data-f="contact"] input { border-color: rgba(0, 0, 0, .3); }
+#cfgForm.one .fld[data-f="name"] label, #cfgForm.one .fld[data-f="contact"] label { opacity: 1; color: inherit; }
