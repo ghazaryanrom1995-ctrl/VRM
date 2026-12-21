@@ -12,10 +12,12 @@ function load(overrides) {
   return window;
 }
 
+const DURING = Date.parse("2027-01-31T23:59:00+04:00"), AFTER = Date.parse("2027-02-01T00:00:00+04:00");
+
 test("Launch package starts at 49,900 AMD and costs exactly that with defaults", () => {
   const { VRM_PRICING: P } = load();
   assert.equal(P.packages.launch.base, 49900);
-  const r = P.calc({ pkg: "launch", pages: 1, langs: ["hy"], design: "std", anim: "basic", feat: [] });
+  const r = P.calc({ pkg: "launch", pages: 1, langs: ["hy"], design: "std", anim: "basic", feat: [] }, AFTER);
   assert.equal(r.lo, 49900);
   assert.equal(r.hi, 60000);            /* +20 %, rounded to 1,000 */
 });
@@ -63,4 +65,28 @@ test("admin price overrides: valid numbers on existing keys only", () => {
   assert.equal(w.VRM_PRICING.range.upper, 1.2);
   assert.equal(w.VRM_PRICING_BASE.packages.launch.base, 49900);   /* built-in values kept for the admin panel */
   assert.equal({}.x, undefined);
+});
+
+test("promotion: crossed-out price is the regular one, only the package base is discounted", () => {
+  const { VRM_PRICING: P } = load();
+  assert.deepEqual(P.order.map(k => P.pkgPrice(k, DURING)).join(), "39900,111900,199900");
+  assert.deepEqual(P.order.map(k => P.pkgPrice(k, AFTER)).join(), "49900,139900,249900");
+  const sel = { pkg: "business", pages: 7, langs: ["hy", "en"], design: "prem", feat: ["cms"] };
+  const a = P.calc(sel, DURING), b = P.calc(sel, AFTER);
+  assert.equal(b.lo - a.lo, 28000); assert.equal(a.promoOff, 28000); assert.equal(b.promoOff, 0);
+  assert.equal(a.pagesCost + a.la + a.d + a.f, b.pagesCost + b.la + b.d + b.f);
+});
+
+test("promotion: starts and ends on the Yerevan dates, can be switched off", () => {
+  const { VRM_PRICING: P } = load(), start = Date.parse(P.promo.starts + "T00:00:00+04:00");
+  assert.equal(P.promoOn(start - 1), false); assert.equal(P.promoOn(start), true);
+  assert.equal(P.promoOn(DURING), true); assert.equal(P.promoOn(AFTER), false);
+  P.promo.on = false; assert.equal(P.promoOn(DURING), false); assert.equal(P.pkgPrice("launch", DURING), 49900);
+});
+
+test("promotion: discount is never smaller than advertised and follows admin price edits", () => {
+  for (const base of [49900, 59900, 77700, 139900, 249900]) for (const pct of [10, 15, 20, 25, 30]) {
+    const { VRM_PRICING: P } = load({ "packages.launch.base": base }); P.promo.pct = pct;
+    assert.ok(P.pkgPrice("launch", DURING) <= base * (100 - pct) / 100, base + " -" + pct + "%");
+  }
 });

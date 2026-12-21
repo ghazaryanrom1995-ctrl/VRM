@@ -114,3 +114,22 @@
 .vp-top,.vp-bottom,.vp-tables,.vp-care{grid-template-columns:minmax(0,1fr)}
 @media (min-width:900px){.vp-tables{grid-template-columns:repeat(2,minmax(0,1fr))}.vp-care{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .vp-tc dd{white-space:normal;text-align:right}
+
+/* promotion (v2): banner above the cards, crossed-out regular price, discount pill */
+.vp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vp-promo{max-width:1180px;margin:0 auto clamp(30px,3.4vw,42px);padding:18px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border-radius:18px;border:1px solid var(--vc92);background:linear-gradient(145deg,var(--vc114),var(--vc115));position:relative;z-index:2}
+.vp-promo-tag,.vp-off{flex:none;border-radius:999px;font-family:var(--f-body);font-weight:700;color:var(--vc40);background:linear-gradient(120deg,var(--vc15),var(--vc95) 45%,var(--vc92))}
+.vp-promo-tag{padding:7px 14px;font-size:12px;line-height:1;letter-spacing:.08em;text-transform:uppercase}
+.vp-promo b{font:600 clamp(17px,1.6vw,21px)/1.3 var(--f-head);color:var(--text)}
+.vp-promo-d{font-size:14px;line-height:1.4;font-weight:600;color:var(--text);margin-left:auto}
+.vp-promo small{flex-basis:100%;font-size:13px;line-height:1.5;color:var(--text-2)}
+.vp-was{display:flex;align-items:center;gap:10px;margin-bottom:-6px}
+.vp-old{color:var(--text-2);text-decoration:line-through;text-decoration-thickness:1.5px;white-space:nowrap}
+.vp-was .vp-old{font:500 17px/1.2 var(--f-head)}
+.vp-off{display:inline-block;padding:4px 9px;font-size:12px;line-height:1.1;white-space:nowrap}
+.vp-save{margin:-4px 0 0;font-size:13px;line-height:1.4;font-weight:600;color:var(--text)}
+.vp-calc .co button.vp-chip small .vp-old{color:inherit;opacity:.8}
+.vp-res dl div.vp-prow dt,.vp-res dl div.vp-prow dd{color:var(--vc92);font-weight:600}
+.vp-svc-l .vp-old{font-size:14px}
+.vp-svc-p{font-weight:600;color:var(--text)}
+@media (max-width:899px){.vp-promo{padding:16px 18px}.vp-promo-d{margin-left:0;flex-basis:100%}}

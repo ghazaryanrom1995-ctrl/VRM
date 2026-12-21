@@ -1,6 +1,8 @@
 /* VRM pricing — texts (hy primary, en, ru). Numbers are NOT here: they come from VRM_PRICING. {p} = formatted price, {n} = number. */
 window.VRM_PRICING_I18N = {
  hy: {
+  promo: { tag: "Ակցիա", title: "−{p}% բոլոր երեք փաթեթների մեկնարկային գներից", until: "Գործում է մինչև {d}", date: "{y} թ. {m} {d}-ը ներառյալ", scope: "Զեղչը վերաբերում է փաթեթի մեկնարկային գնին։ Լրացուցիչ ծառայությունների և սպասարկման գները չեն փոխվում։", save: "Խնայում եք {p}", row: "Ակցիոն զեղչ −{p}%", regular: "Սովորական գին՝", now: "ակցիոն գին՝",
+   months: ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"] },
   from: "Սկսած", included: "Ներառված", perMo: "/ամիս", perHour: "/ժամ", days: "օր", quote: "Անհատական գնային առաջարկ",
   rec: "Առաջարկվող փաթեթ",
   delivery: "Մոտավոր ժամկետ՝ {a}–{b} օր",
@@ -39,7 +41,7 @@ window.VRM_PRICING_I18N = {
    hourly: "Լրացուցիչ սպասարկման աշխատանք՝ սկսած {p}/ժամ",
    diff: "Փաթեթում ներառված անվճար աջակցությունը (Launch՝ 14 օր, Business և E-Commerce՝ 30 օր) ներառում է համաձայնեցված ծավալի սահմաններում թերությունների ուղղումը։ Նոր ֆունկցիաներ, նոր էջեր, էական փոփոխություններ և երրորդ կողմի ծառայությունների վճարներ չեն ներառվում։" },
   calc: { h: "Հաշվեք ձեր նախագծի արժեքը", l: "Ընտրեք փաթեթը և անհրաժեշտ հնարավորությունները։ Մոտավոր արժեքը թարմացվում է անմիջապես։",
-   pkg: "Փաթեթ", pages: "Էջերի ընդհանուր քանակ", complex: "Որից բարդ էջեր", langs: "Լեզուներ", design: "Դիզայնի մակարդակ", anim: "Անիմացիա", feat: "Լրացուցիչ ֆունկցիոնալություն", inc: "Ներառված է փաթեթում", maint: "Ամսական սպասարկում (կամընտիր)",
+   pkg: "Փաթեթ", pages: "Էջերի ընդհանուր քանակ", complex: "Որից բարդ էջեր", langsH: "Լեզուներ", design: "Դիզայնի մակարդակ", anim: "Անիմացիա", feat: "Լրացուցիչ ֆունկցիոնալություն", inc: "Ներառված է փաթեթում", maint: "Ամսական սպասարկում (կամընտիր)",
    pagesHint: "Ներառված է՝ {n} էջ։ Յուրաքանչյուր լրացուցիչ էջ՝ {p}։",
    pagesHintE: "Ներառված է՝ մինչև 5 տեղեկատվական էջ, ապրանքների կատալոգ և ապրանքի էջի ձևանմուշ (ապրանքները առանձին էջ չեն համարվում)։ Լրացուցիչ էջ՝ {p}։",
    complexHint: "Բարդ էջը ({p}) փոխարինում է ստանդարտ լրացուցիչ էջին, այլ ոչ թե գումարվում։",
@@ -68,6 +70,8 @@ window.VRM_PRICING_I18N = {
   faqA: "Յուրաքանչյուր փաթեթ ունի մեկնարկային գին (Launch, Business, E-Commerce), իսկ անհատական նախագծերի համար պատրաստում ենք անհատական առաջարկ։ Հաշվիչը տալիս է նախնական գնահատական, իսկ վերջնական արժեքը որոշվում է պահանջները ուսումնասիրելուց և համաձայնեցնելուց հետո։ Անվճար նախնական դիզայնը 72 ժամում որևէ պարտավորություն չի ստեղծում։"
  },
  en: {
+  promo: { tag: "Special offer", title: "{p}% off the starting price of all three packages", until: "Valid through {d}", date: "{d} {m} {y}", scope: "The discount applies to the package starting price. Prices of additional services and maintenance stay the same.", save: "You save {p}", row: "Promotional discount −{p}%", regular: "Regular price:", now: "promotional price:",
+   months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] },
   from: "Starting from", included: "Included", perMo: "/month", perHour: "/hour", days: "days", quote: "Custom quote",
   rec: "Recommended",
   delivery: "Estimated delivery: {a}–{b} days",
@@ -106,7 +110,7 @@ window.VRM_PRICING_I18N = {
    hourly: "Additional maintenance work: starting from {p}/hour",
    diff: "The free support included in each package (Launch 14 days, Business and E-Commerce 30 days) covers fixing defects within the agreed scope. New features, new pages, major changes and third-party fees are not included." },
   calc: { h: "Estimate your project", l: "Choose a package and the features you need. The estimate updates instantly.",
-   pkg: "Package", pages: "Total number of pages", complex: "Of which complex pages", langs: "Languages", design: "Design level", anim: "Animation", feat: "Additional functionality", inc: "Included in the package", maint: "Monthly maintenance (optional)",
+   pkg: "Package", pages: "Total number of pages", complex: "Of which complex pages", langsH: "Languages", design: "Design level", anim: "Animation", feat: "Additional functionality", inc: "Included in the package", maint: "Monthly maintenance (optional)",
    pagesHint: "Included: {n} page(s). Each additional page: {p}.",
    pagesHintE: "Included: up to 5 informational pages plus the product catalog and product page template (products are not counted as pages). Additional page: {p}.",
    complexHint: "A complex page ({p}) replaces a standard additional page instead of adding to it.",
@@ -135,6 +139,8 @@ window.VRM_PRICING_I18N = {
   faqA: "Each package has a starting price (Launch, Business, E-Commerce); custom projects get an individual quote. The calculator gives a preliminary estimate, and the final cost is set after we review and agree on the requirements. The free 72-hour preliminary design comes with no obligation."
  },
  ru: {
+  promo: { tag: "Акция", title: "−{p}% на стартовые цены всех трёх пакетов", until: "Действует до {d}", date: "{d} {m} {y} г. включительно", scope: "Скидка действует на стартовую цену пакета. Цены на дополнительные услуги и обслуживание не меняются.", save: "Вы экономите {p}", row: "Скидка по акции −{p}%", regular: "Обычная цена:", now: "цена по акции:",
+   months: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"] },
   from: "От", included: "Включено", perMo: "/мес.", perHour: "/час", days: "дн.", quote: "Индивидуальная стоимость",
   rec: "Рекомендуемый пакет",
   delivery: "Ориентировочный срок: {a}–{b} дней",
@@ -173,7 +179,7 @@ window.VRM_PRICING_I18N = {
    hourly: "Дополнительные работы: от {p}/час",
    diff: "Бесплатная поддержка, входящая в пакет (Launch — 14 дней, Business и E-Commerce — 30 дней), покрывает исправление ошибок в рамках согласованного объёма. Новые функции, новые страницы, крупные изменения и оплата сторонних сервисов не входят." },
   calc: { h: "Рассчитайте стоимость проекта", l: "Выберите пакет и нужные функции. Оценка обновляется сразу.",
-   pkg: "Пакет", pages: "Общее количество страниц", complex: "Из них сложных страниц", langs: "Языки", design: "Уровень дизайна", anim: "Анимация", feat: "Дополнительная функциональность", inc: "Входит в пакет", maint: "Ежемесячная поддержка (по желанию)",
+   pkg: "Пакет", pages: "Общее количество страниц", complex: "Из них сложных страниц", langsH: "Языки", design: "Уровень дизайна", anim: "Анимация", feat: "Дополнительная функциональность", inc: "Входит в пакет", maint: "Ежемесячная поддержка (по желанию)",
    pagesHint: "Включено: {n} стр. Каждая дополнительная страница: {p}.",
    pagesHintE: "Включено: до 5 информационных страниц, каталог товаров и шаблон страницы товара (товары не считаются страницами). Доп. страница: {p}.",
    complexHint: "Сложная страница ({p}) заменяет стандартную дополнительную, а не добавляется к ней.",

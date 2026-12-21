@@ -3,13 +3,18 @@
    project calculator, configurator budget + maintenance options, lead payload. Labels live in vrm-pricing-i18n.js.
    Historical leads / old "signature" package keys are NOT changed. Version goes into every submitted estimate. */
 window.VRM_PRICING = {
-  version: "2026-12-14.v2",
+  version: "2026-12-21.v3-promo",
   currency: "AMD",
   packages: {
     launch:   { base: 49900,  pages: 1, langExtra: 14900, days: [3, 7],   revisions: 2, supportDays: 14, cfgType: "landing" },
     business: { base: 139900, pages: 5, langExtra: 24900, days: [7, 14],  revisions: 3, supportDays: 30, cfgType: "business" },
     ecom:     { base: 249900, pages: 5, langExtra: 39900, days: [14, 25], revisions: 3, supportDays: 30, cfgType: "ecom" }
   },
+  /* PROMOTION: the numbers in packages.*.base (and services with promo: true) stay the REGULAR prices and are shown crossed out;
+     the promotional price is calculated from "pct" (see salePrice). starts/ends are Yerevan dates, both days included.
+     After "ends", or with on: false, the site shows the regular prices again by itself.
+     Only package starting prices are discounted: extra pages, languages, features and maintenance are not. */
+  promo: { on: true, pct: 20, starts: "2026-12-21", ends: "2027-01-31" },
   order: ["launch", "business", "ecom"],
   recommended: "business",
   custom: { quote: true, cfgType: "custom" },          /* Custom Project: never a number */
@@ -42,7 +47,7 @@ window.VRM_PRICING = {
   ],
   services: {
     web:      [{ k: "", ref: "packages.launch.base" }],
-    landing:  [{ k: "", from: 49900 }],
+    landing:  [{ k: "", from: 49900, promo: true }],
     uiux:     [{ k: "", from: 39900 }],
     ecom:     [{ k: "", ref: "packages.ecom.base" }],
     redesign: [{ k: "", from: 59900 }],
@@ -52,8 +57,22 @@ window.VRM_PRICING = {
   }
 };
 
+/* is the promotion running at the given time (default: now) */
+window.VRM_PRICING.promoOn = function (now) {
+  const p = window.VRM_PRICING.promo, n = now == null ? Date.now() : +now;
+  return !!(p && p.on && p.pct > 0 && n >= Date.parse(p.starts + "T00:00:00+04:00") && n <= Date.parse(p.ends + "T23:59:59+04:00"));
+};
+/* price in force for a regular price: rounded DOWN to ...900, so the discount is never smaller than advertised */
+window.VRM_PRICING.salePrice = function (reg, now) {
+  const P = window.VRM_PRICING;
+  if (!P.promoOn(now)) return reg;
+  const s = Math.floor((reg * (100 - P.promo.pct) / 100 + 100) / 1000) * 1000 - 100;
+  return s > 0 && s < reg ? s : reg;
+};
+window.VRM_PRICING.pkgPrice = function (k, now) { return window.VRM_PRICING.salePrice(window.VRM_PRICING.packages[k].base, now); };
+
 /* Pure calculation (no DOM) — used by the calculator, the lead payload and the tests. */
-window.VRM_PRICING.calc = function (s) {
+window.VRM_PRICING.calc = function (s, now) {
   const P = window.VRM_PRICING;
   if (s.pkg === "custom" || !P.packages[s.pkg]) return { custom: true };
   const pk = P.packages[s.pkg];
@@ -66,11 +85,12 @@ window.VRM_PRICING.calc = function (s) {
   const d = P.design[s.design] || 0, an = P.anim[s.anim] || 0;
   const st = P.featState(s.pkg, s.feat || []);
   const f = st.charged.reduce((a, k) => a + P.feat[k], 0);
-  const lo = pk.base + pagesCost + la + d + an + f;
+  const base = P.pkgPrice(s.pkg, now), regBase = pk.base, promoOff = regBase - base;
+  const lo = base + pagesCost + la + d + an + f;
   const hi = Math.max(lo, Math.round(lo * P.range.upper / P.range.round) * P.range.round);
   const m = P.maint[s.maint] || 0;
   const assess = s.anim === "cin" || st.charged.length >= 5 || (st.sel.includes("admin") && st.sel.includes("dash")) || pages > 20 || (nLang >= 3 && pages > 10);
-  return { custom: false, base: pk.base, pages, extra, complex, std: extra - complex, pagesCost, nLang, la, d, an, f, lo, hi, monthly: m, charged: st.charged, covered: st.covered, blocked: st.blocked, assess, days: pk.days };
+  return { custom: false, base, regBase, promoOff, pages, extra, complex, std: extra - complex, pagesCost, nLang, la, d, an, f, lo, hi, monthly: m, charged: st.charged, covered: st.covered, blocked: st.blocked, assess, days: pk.days };
 };
 /* which selected features are charged, covered by another selection, or not available for the package */
 window.VRM_PRICING.featState = function (pkg, sel) {
