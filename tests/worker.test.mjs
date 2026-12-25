@@ -72,3 +72,8 @@ test("project request may come with a phone only", async () => {
   const e = env(); const r = await post(e, { kind: "configurator", name: "A", phone: "+374 43 886616", consent: true }); assert.equal(r.status, 200);
   assert.equal(e.calls.mail.length, 1); assert.equal(e.calls.mail[0].replyTo, undefined);
 });
+test("chat message: phone or e-mail, the visitor's questions reach the e-mail", async () => {
+  const e = env(); const r = await post(e, { kind: "chat", name: "A", phone: "+374 43 886616", message: "Hi", chat_questions: ["how much?"], summary: "Questions asked in the chat:\n- how much?", consent: true }); assert.equal(r.status, 200);
+  assert.match(e.calls.mail[0].subject, /Chat message/); assert.match(e.calls.mail[0].text, /how much\?/);
+  assert.equal((await post(env(), { kind: "chat", name: "A", consent: true })).status, 422);
+});

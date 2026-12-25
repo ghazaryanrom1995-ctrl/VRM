@@ -18,7 +18,7 @@
 
 import { handleAdmin } from "./admin-api.js";
 
-const KINDS = new Set(["configurator", "contact", "free_design_preview"]);
+const KINDS = new Set(["configurator", "contact", "free_design_preview", "chat"]);
 const MAX_BODY = 32 * 1024;            /* bytes */
 const RATE_WINDOW_S = 10 * 60;         /* per-IP limit: RATE_MAX leads per 10 minutes */
 const RATE_MAX = 5;
@@ -60,7 +60,7 @@ async function verifyTurnstile(env, token, ip) {
 
 /* plain-text + HTML notification built from the fields the site already sends (summary = human-readable block from app-1.js) */
 function buildMail(lead, p) {
-  const kindLabel = { configurator: "Project inquiry (configurator)", contact: "Quick message", free_design_preview: "72h free design preview request" }[lead.kind];
+  const kindLabel = { configurator: "Project inquiry (configurator)", contact: "Quick message", free_design_preview: "72h free design preview request", chat: "Chat message" }[lead.kind];
   const subject = oneLine(`VRM · ${kindLabel} · ${lead.name}${lead.company ? " (" + lead.company + ")" : ""}`).slice(0, 180);
   const rows = [
     ["Reference", lead.id], ["Type", kindLabel], ["Name", lead.name], ["E-mail", lead.email], ["Phone", lead.phone],
@@ -108,7 +108,7 @@ export async function tgSend(env, chatId, html) {
 async function notifyTelegram(env, lead, p) {
   if (!env.TG_BOT_TOKEN) return "off";
   const chat = await tgChatId(env); if (!chat) return "not-connected";
-  const kind = { configurator: "🧩 Նոր հայտ · կոնֆիգուրատոր", contact: "✉️ Նոր հաղորդագրություն", free_design_preview: "🎨 72ժ անվճար preview" }[lead.kind] || "Նոր հայտ";
+  const kind = { configurator: "🧩 Նոր հայտ · կոնֆիգուրատոր", contact: "✉️ Նոր հաղորդագրություն", free_design_preview: "🎨 72ժ անվճար preview", chat: "🤖 Հաղորդագրություն չաթից" }[lead.kind] || "Նոր հայտ";
   const cfg = p.config && typeof p.config === "object" ? Object.entries(p.config).filter(([, v]) => v !== null && v !== "" && v !== false && !(Array.isArray(v) && !v.length))
     .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\n") : "";
   const lines = [
@@ -117,6 +117,7 @@ async function notifyTelegram(env, lead, p) {
     lead.email ? `📧 ${tgEsc(lead.email)}` : "", lead.phone ? `📞 ${tgEsc(lead.phone)}` : "",
     p.industry_label ? `🏷 ${tgEsc(String(p.industry_label).slice(0, 120))}` : "",
     p.message ? `\n💬 ${tgEsc(String(p.message).slice(0, 1500))}` : "",
+    Array.isArray(p.chat_questions) && p.chat_questions.length ? `\n<b>Հարցերը չաթում</b>\n${tgEsc(p.chat_questions.slice(0, 15).map(q => "• " + String(q).slice(0, 300)).join("\n").slice(0, 1200))}` : "",
     cfg ? `\n<b>Ընտրություններ</b>\n${tgEsc(cfg.slice(0, 1500))}` : "",
     `\n🌐 ${tgEsc(lead.language || "")} · https://vrm.am/admin/`
   ].filter(Boolean);

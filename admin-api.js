@@ -209,7 +209,7 @@ export async function handleAdmin(req, env, url) {
     const from = url.searchParams.get("from") || "", to = url.searchParams.get("to") || "";
     const where = [], args = [], arg = v => { args.push(v); return "?" + args.length; };
     if (STATUSES.includes(st)) where.push(`status = ${arg(st)}`);
-    if (["configurator", "contact", "free_design_preview"].includes(kind)) where.push(`kind = ${arg(kind)}`);
+    if (["configurator", "contact", "free_design_preview", "chat"].includes(kind)) where.push(`kind = ${arg(kind)}`);
     if (/^[a-z_]{2,40}$/.test(ind)) where.push(`json_extract(payload, '$.industry') = ${arg(ind)}`);
     if (/^\d{4}-\d{2}-\d{2}$/.test(from)) where.push(`created_at >= ${arg(from)}`);
     if (/^\d{4}-\d{2}-\d{2}$/.test(to)) where.push(`created_at < ${arg(to + "T23:59:59.999Z")}`);

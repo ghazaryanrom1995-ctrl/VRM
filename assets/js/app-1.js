@@ -2708,11 +2708,12 @@ function showErrors(root, errs) {
 class LeadError extends Error { constructor(kind, status) { super(kind); this.kind = kind; this.status = status; } }
 /* human-readable text version of a lead, so the e-mail you receive is easy to read (form services show it as a field) */
 function leadSummary(p) {
-  const L = [`${p.kind === "contact" ? "Quick message" : "Project inquiry"} — ${p.name} <${p.email}>`];
+  const L = [`${p.kind === "contact" ? "Quick message" : p.kind === "chat" ? "Chat message" : "Project inquiry"} — ${p.name} <${p.email}>`];
   if (p.phone) L.push("Phone: " + p.phone); if (p.company) L.push("Company: " + p.company);
   if (p.package) L.push("Package: " + p.package); if (p.project_ref) L.push("Reference project: " + p.project_ref);
   if (p.config) cfgRows().forEach(([k, v]) => L.push(k + ": " + v));
   L.push("Language: " + p.language, "", p.message);
+  if (p.chat_questions && p.chat_questions.length) L.push("", "Questions asked in the chat:", ...p.chat_questions.map(q => "- " + q));
   return L.join("\n");
 }
 function leadBody(payload) {

@@ -5,7 +5,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const LANGS = ["hy", "en", "ru"], LANG_N = { hy: "Հայերեն", en: "English", ru: "Русский" };
   const STATUS = { new: "Նոր", in_progress: "Աշխատանքում", done: "Ավարտված", spam: "Սպամ" };
-  const KIND = { configurator: "Կոնֆիգուրատոր", contact: "Արագ հաղորդագրություն", free_design_preview: "72ժ անվճար մակետ" };
+  const KIND = { configurator: "Կոնֆիգուրատոր", contact: "Արագ հաղորդագրություն", free_design_preview: "72ժ անվճար մակետ", chat: "Չաթ" };
 
   async function api(path, opts = {}) {
     const init = { method: opts.method || "GET", credentials: "same-origin", headers: {} };
