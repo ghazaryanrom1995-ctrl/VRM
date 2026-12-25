@@ -3,12 +3,12 @@
    project calculator, configurator budget + maintenance options, lead payload. Labels live in vrm-pricing-i18n.js.
    Historical leads / old "signature" package keys are NOT changed. Version goes into every submitted estimate. */
 window.VRM_PRICING = {
-  version: "2026-12-25.v3-promo",
+  version: "2026-12-25.v4-extras",
   currency: "AMD",
   packages: {
-    launch:   { base: 49900,  pages: 1, langExtra: 14900, days: [3, 7],   revisions: 2, supportDays: 14, cfgType: "landing" },
-    business: { base: 139900, pages: 5, langExtra: 24900, days: [7, 14],  revisions: 3, supportDays: 30, cfgType: "business" },
-    ecom:     { base: 249900, pages: 5, langExtra: 39900, days: [14, 25], revisions: 3, supportDays: 30, cfgType: "ecom" }
+    launch:   { base: 49900,  pages: 1, langExtra: 7900, days: [3, 7],   revisions: 2, supportDays: 14, cfgType: "landing" },
+    business: { base: 139900, pages: 5, langExtra: 12900, days: [7, 14],  revisions: 3, supportDays: 30, cfgType: "business" },
+    ecom:     { base: 249900, pages: 5, langExtra: 19900, days: [14, 25], revisions: 3, supportDays: 30, cfgType: "ecom" }
   },
   /* PROMOTION: the numbers in packages.*.base (and services with promo: true) stay the REGULAR prices and are shown crossed out;
      the promotional price is calculated from "pct" (see salePrice). starts/ends are Yerevan dates, both days included.
@@ -18,15 +18,15 @@ window.VRM_PRICING = {
   order: ["launch", "business", "ecom"],
   recommended: "business",
   custom: { quote: true, cfgType: "custom" },          /* Custom Project: never a number */
-  page: { std: 9900, complex: 19900 },
-  contentPerPageFrom: 4900,
-  revision: 9900,
-  design: { std: 0, brand: 29900, prem: 59900 },        /* mutually exclusive */
-  anim: { basic: 0, adv: 19900, inter: 39900, cin: 79900 }, /* mutually exclusive; "cin" is a starting-from price */
+  page: { std: 4900, complex: 9900 },
+  contentPerPageFrom: 2900,
+  revision: 4900,
+  design: { std: 0, brand: 14900, prem: 29900 },        /* mutually exclusive */
+  anim: { basic: 0, adv: 9900, inter: 19900, cin: 39900 }, /* mutually exclusive; "cin" is a starting-from price */
   animFrom: ["cin"],
   feat: {
-    advForm: 9900, calc: 24900, blog: 24900, cms: 39900, booking: 39900, search: 19900, pay: 49900, promo: 19900,
-    dash: 59900, auth: 39900, crm: 49900, tgbot: 29900, emailauto: 19900, db: 29900, admin: 79900, seoAdv: 29900
+    advForm: 4900, calc: 12900, blog: 12900, cms: 19900, booking: 19900, search: 9900, pay: 24900, promo: 9900,
+    dash: 29900, auth: 19900, crm: 24900, tgbot: 14900, emailauto: 9900, db: 14900, admin: 39900, seoAdv: 14900
   },
   /* package-aware rules (no duplicate charges) */
   covers: { dash: ["auth"], admin: ["cms"] },           /* selecting the key makes the listed features "included" */

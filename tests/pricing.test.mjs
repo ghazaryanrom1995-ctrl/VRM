@@ -61,7 +61,7 @@ test("admin price overrides: valid numbers on existing keys only", () => {
   assert.equal(w.VRM_PRICING.packages.launch.base, 59900);
   assert.equal(w.VRM_PRICING.feat.calc, 30000);
   assert.equal(w.VRM_PRICING.feat.newthing, undefined);
-  assert.equal(w.VRM_PRICING.page.std, 9900);
+  assert.equal(w.VRM_PRICING.page.std, w.VRM_PRICING_BASE.page.std);
   assert.equal(w.VRM_PRICING.range.upper, 1.2);
   assert.equal(w.VRM_PRICING_BASE.packages.launch.base, 49900);   /* built-in values kept for the admin panel */
   assert.equal({}.x, undefined);
