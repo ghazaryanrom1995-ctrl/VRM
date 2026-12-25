@@ -69,11 +69,11 @@ test("admin price overrides: valid numbers on existing keys only", () => {
 
 test("promotion: crossed-out price is the regular one, only the package base is discounted", () => {
   const { VRM_PRICING: P } = load();
-  assert.deepEqual(P.order.map(k => P.pkgPrice(k, DURING)).join(), "39900,111900,199900");
+  assert.deepEqual(P.order.map(k => P.pkgPrice(k, DURING)).join(), "34900,97900,174900");
   assert.deepEqual(P.order.map(k => P.pkgPrice(k, AFTER)).join(), "49900,139900,249900");
   const sel = { pkg: "business", pages: 7, langs: ["hy", "en"], design: "prem", feat: ["cms"] };
   const a = P.calc(sel, DURING), b = P.calc(sel, AFTER);
-  assert.equal(b.lo - a.lo, 28000); assert.equal(a.promoOff, 28000); assert.equal(b.promoOff, 0);
+  assert.equal(b.lo - a.lo, 42000); assert.equal(a.promoOff, 42000); assert.equal(b.promoOff, 0);
   assert.equal(a.pagesCost + a.la + a.d + a.f, b.pagesCost + b.la + b.d + b.f);
 });
 

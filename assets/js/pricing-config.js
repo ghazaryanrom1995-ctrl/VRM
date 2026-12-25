@@ -3,7 +3,7 @@
    project calculator, configurator budget + maintenance options, lead payload. Labels live in vrm-pricing-i18n.js.
    Historical leads / old "signature" package keys are NOT changed. Version goes into every submitted estimate. */
 window.VRM_PRICING = {
-  version: "2026-12-21.v3-promo",
+  version: "2026-12-25.v3-promo",
   currency: "AMD",
   packages: {
     launch:   { base: 49900,  pages: 1, langExtra: 14900, days: [3, 7],   revisions: 2, supportDays: 14, cfgType: "landing" },
@@ -14,7 +14,7 @@ window.VRM_PRICING = {
      the promotional price is calculated from "pct" (see salePrice). starts/ends are Yerevan dates, both days included.
      After "ends", or with on: false, the site shows the regular prices again by itself.
      Only package starting prices are discounted: extra pages, languages, features and maintenance are not. */
-  promo: { on: true, pct: 20, starts: "2026-12-21", ends: "2027-01-31" },
+  promo: { on: true, pct: 30, starts: "2026-12-25", ends: "2027-01-31" },
   order: ["launch", "business", "ecom"],
   recommended: "business",
   custom: { quote: true, cfgType: "custom" },          /* Custom Project: never a number */
