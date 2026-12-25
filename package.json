@@ -1,0 +1,7 @@
+{
+  "name": "vrm",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests/*.mjs" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+}

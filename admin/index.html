@@ -25,6 +25,7 @@
     <div class="brand">VRM<span>Ադմինկա</span></div>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="leads" aria-selected="true">Հայտեր <b id="newCount"></b></button>
+      <button role="tab" data-tab="chats">Զրույցներ</button>
       <button role="tab" data-tab="stats">Վիճակագրություն</button>
       <button role="tab" data-tab="texts">Տեքստեր</button>
       <button role="tab" data-tab="prices">Գներ</button>
@@ -53,6 +54,17 @@
       <div class="table-wrap"><table class="tbl" id="leadsTbl"><thead><tr><th>Ամսաթիվ</th><th>Անուն</th><th>Տեսակ</th><th>Կոնտակտ</th><th>Կարգավիճակ</th></tr></thead><tbody></tbody></table>
         <p class="empty" id="leadsEmpty" hidden>Հայտեր դեռ չկան։</p></div>
       <aside class="detail" id="leadDetail" hidden></aside>
+    </div>
+  </section>
+
+  <!-- CHATS -->
+  <section class="pane" id="pane-chats" hidden>
+    <div class="bar"><h2 style="margin:0">Չաթի զրույցներ</h2><input id="chatSearch" type="search" placeholder="Որոնել զրույցների մեջ"></div>
+    <p class="muted">Զրույցները ջնջվում են վերջին հաղորդագրությունից 90 օր հետո։</p>
+    <div class="leads-wrap" id="chatsWrap">
+      <div class="table-wrap"><table class="tbl" id="chatsTbl"><thead><tr><th>Ամսաթիվ</th><th>Առաջին հարցը</th><th>Հարցեր</th><th>Հայտ</th></tr></thead><tbody></tbody></table>
+        <p class="empty" id="chatsEmpty" hidden>Զրույցներ դեռ չկան։</p><button class="btn ghost" id="chatsMore" type="button" hidden>Ցույց տալ ևս</button></div>
+      <aside class="detail" id="chatDetail" hidden></aside>
     </div>
   </section>
 

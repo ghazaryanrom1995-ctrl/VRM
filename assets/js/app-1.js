@@ -171,6 +171,10 @@ const I18N = {
      [
       "Your rights",
       "You may request access to, correction of, or deletion of your data at any time by contacting us."
+     ],
+     [
+      "Chat",
+      "The chat on this website is answered by an AI. What you write there is saved so that we can read it and improve our answers, and is processed by Anthropic, the provider of the AI model. We delete conversations 90 days after the last message, or earlier if you ask. Please don’t write sensitive personal data in the chat."
      ]
     ],
     "draft": "This is a draft policy and should be reviewed by a legal professional before launch."
@@ -782,6 +786,10 @@ const I18N = {
      [
       "Ձեր իրավունքները",
       "Դուք կարող եք ցանկացած պահի պահանջել ձեր տվյալների մատչելիությունը, ուղղումը կամ ջնջումը՝ կապվելով մեզ հետ։"
+     ],
+     [
+      "Չաթ",
+      "Կայքի չաթում պատասխանում է արհեստական բանականություն (AI)։ Ձեր գրածը պահվում է, որպեսզի կարողանանք կարդալ այն և բարելավել պատասխանները, և մշակվում է AI մոդելի մատակարար Anthropic ընկերության կողմից։ Զրույցները ջնջում ենք վերջին հաղորդագրությունից 90 օր հետո կամ ավելի շուտ՝ ձեր խնդրանքով։ Խնդրում ենք չաթում զգայուն անձնական տվյալներ չգրել։"
      ]
     ],
     "draft": "Սա նախնական տարբերակ է. գործարկումից առաջ այն անհրաժեշտ է վերանայել իրավաբանի կողմից։"
@@ -1390,6 +1398,10 @@ const I18N = {
      [
       "Ваши права",
       "Вы можете в любое время запросить доступ к своим данным, их исправление или удаление, связавшись с нами."
+     ],
+     [
+      "Чат",
+      "В чате на сайте отвечает искусственный интеллект (AI). Ваши сообщения сохраняются, чтобы мы могли читать их и улучшать ответы, и обрабатываются компанией Anthropic, поставщиком модели AI. Мы удаляем переписку через 90 дней после последнего сообщения или раньше по вашей просьбе. Пожалуйста, не пишите в чате чувствительные личные данные."
      ]
     ],
     "draft": "Это черновая версия; перед запуском её необходимо проверить у юриста."

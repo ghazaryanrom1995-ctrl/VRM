@@ -1,11 +1,12 @@
 /* =====================================================================
-   VRM — chat assistant (rule-based, no AI service, no external requests)
-   - answers from chat-i18n.js; prices, days and contacts are read live from VRM_PRICING / CONFIG
-   - replies in the language the visitor types in (hy, hy in Latin letters, en, ru); the interface follows the site language
-   - nothing leaves the browser until the visitor sends the contact form (kind "chat" → /api/lead: panel, e-mail, Telegram)
-   - the conversation is kept in sessionStorage for this tab only
-   Loaded after app-1.js, pricing*.js and vrm-apply.js. Set ON to false to switch the chat off.
-   The matcher is exported for tests (tests/chat.test.mjs).
+   VRM — site chat
+   - questions go to the AI agent (POST /api/chat, chat-agent.js); the conversation is saved there for the admin panel
+   - when the agent is not available the same question gets a prepared answer from chat-i18n.js (matcher below)
+   - prices, days and contacts in prepared answers are read live from VRM_PRICING / CONFIG
+   - the visitor can leave contact details in a form at any time (kind "chat" → /api/lead: panel, e-mail, Telegram)
+   - this tab keeps its copy of the conversation in sessionStorage
+   Loaded after app-1.js, pricing*.js and vrm-apply.js; parts 1 and 2 are also used by chat-agent.js and tests/chat.test.mjs.
+   Set ON to false to switch the chat off.
    ===================================================================== */
 (function (root) {
   "use strict";
@@ -75,6 +76,10 @@
     who: [["form", "form"], ["wa", "link", "wa"]], unknown: [["form", "form"], ["wa", "link", "wa"]]
   };
   ACT.human = ACT.contact;
+  /* buttons the AI agent may use, by code */
+  const BTN = { form: ["form", "form"], free: ["free", "go", "free"], start: ["start", "sec", "configurator"], calc: ["calc", "sec", "calc"], pricing: ["pricing", "go", "pricing"],
+    services: ["services", "go", "services"], work: ["work", "go", "work"], process: ["process", "go", "process"], wa: ["wa", "link", "wa"], call: ["call", "link", "call"], mail: ["mail", "link", "mail"] };
+  ["web", "ecom", "landing", "uiux", "redesign", "care", "invite", "cv"].forEach(k => { BTN["service-" + k] = ["more", "go", "service-" + k]; });
   const CHIPS = ["price", "free", "time", "services", "contact"];
   const parseContact = v => {
     v = String(v).trim();
@@ -82,12 +87,12 @@
     if (/^[+()\d\s.-]+$/.test(v)) { const n = v.replace(/\D/g, "").length; if (n >= 8 && n <= 15) return { email: "", phone: v.slice(0, 40) }; }
     return null;
   };
-  root.VRM_CHAT = { understand, answer, parseContact, ACT, CHIPS };
+  root.VRM_CHAT = { understand, answer, parseContact, scriptOf, ACT, BTN, CHIPS };
 
   if (!ON || typeof document === "undefined" || typeof CONFIG === "undefined") return;
 
   /* ---------- 3. interface ---------- */
-  const C = CONFIG.contact, KEY = "vrm-chat", MAX = 40, MIN_MS = 2500;
+  const C = CONFIG.contact, KEY = "vrm-chat", MAX = 60, MIN_MS = 2500;
   root.VRM_CHAT_CONTACT = { email: C.email, phoneText: C.phone.replace(/^(\+374)(\d{2})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4 $5") };
   const L = () => (D[document.documentElement.lang] ? document.documentElement.lang : CONFIG.defaultLang);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -99,8 +104,10 @@
   const LINK = { wa: () => "https://wa.me/" + C.whatsapp, call: () => "tel:" + C.phone, mail };
   const has = { wa: !!C.whatsapp, call: !!C.phone, mail: !!C.email };
 
-  let log = [];                                          /* { q: text } visitor · { id, l } assistant · { ok, name, l } sent message */
-  try { const s = JSON.parse(sessionStorage.getItem(KEY) || "[]"); if (Array.isArray(s)) log = s.filter(m => m && (typeof m.q === "string" || (D[m.l] && (m.ok || typeof D[m.l].a[m.id === "human" ? "contact" : m.id] === "string")))); } catch (e) { /* storage unavailable */ }
+  let log = [];                                          /* { q: text } visitor · { r: text, b: button codes, l } agent · { id, l } prepared answer · { ok, name, l } sent message */
+  try { const s = JSON.parse(sessionStorage.getItem(KEY) || "[]"); if (Array.isArray(s)) log = s.filter(m => m && (typeof m.q === "string" || (D[m.l] && (m.ok || typeof m.r === "string" || typeof D[m.l].a[m.id === "human" ? "contact" : m.id] === "string")))); } catch (e) { /* storage unavailable */ }
+  const newId = () => { const id = crypto.randomUUID(); try { sessionStorage.setItem(KEY + "-id", id); } catch (e) { /* ignore */ } return id; };
+  let chatId = ""; try { chatId = sessionStorage.getItem(KEY + "-id") || ""; } catch (e) { /* ignore */ }
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(log.slice(-MAX))); } catch (e) { /* ignore */ } };
 
   const wrap = el("div", "vch"), fab = btn("vch-fab"), panel = el("section", "vch-panel");
@@ -110,11 +117,12 @@
   h.id = "vchTitle"; ttl.append(h, sub); redo.innerHTML = IC.redo; x.innerHTML = IC.x; head.append(ttl, redo, x);
   const list = el("div", "vch-log"); list.setAttribute("role", "log"); list.tabIndex = 0;
   const bar = el("form", "vch-bar"), inp = el("input"), snd = el("button", "vch-send"); snd.type = "submit"; snd.innerHTML = IC.send;
-  inp.type = "text"; inp.maxLength = 300; inp.autocomplete = "off"; inp.enterKeyHint = "send"; bar.append(inp, snd);
-  panel.append(head, list, bar); wrap.append(panel, fab); document.body.append(wrap);
+  inp.type = "text"; inp.maxLength = 600; inp.autocomplete = "off"; inp.enterKeyHint = "send"; bar.append(inp, snd);
+  const note = el("p", "vch-note"), noteTxt = el("span"), noteLink = el("a"); noteLink.href = "/privacy"; noteLink.target = "_blank"; note.append(noteTxt, " ", noteLink);
+  panel.append(head, list, bar, note); wrap.append(panel, fab); document.body.append(wrap);
 
   function labels() {
-    const u = D[L()].ui; h.textContent = u.title; sub.textContent = u.sub; inp.placeholder = u.ph; inp.setAttribute("aria-label", u.ph);
+    const u = D[L()].ui; h.textContent = u.title; sub.textContent = u.sub; noteTxt.textContent = u.note; noteLink.textContent = u.privacy; inp.placeholder = u.ph; inp.setAttribute("aria-label", u.ph);
     snd.setAttribute("aria-label", u.send); list.setAttribute("aria-label", u.log); [[redo, u.restart], [x, u.close]].forEach(([b, s]) => { b.setAttribute("aria-label", s); b.title = s; });
     fab.setAttribute("aria-label", panel.hidden ? u.open : u.close);
   }
@@ -124,13 +132,13 @@
   function draw(m) {
     if (m.q != null) return bubble("me", m.q, m.l || L());
     if (m.ok) return bubble("bot", fill(D[m.l].form.ok, { name: m.name, id: m.ok }), m.l);
-    const box = bubble("bot", answer(m.id, m.l), m.l), acts = el("div", "vch-acts");
-    (ACT[m.id] || []).forEach(([label, kind, to]) => {
+    const ai = m.r != null, box = bubble("bot", ai ? m.r : answer(m.id, m.l), m.l), acts = el("div", "vch-acts");
+    (ai ? (m.b || []).map(k => BTN[k]).filter(Boolean) : ACT[m.id] || []).forEach(([label, kind, to]) => {
       if (kind === "link" && !has[to]) return;
       const a = kind === "link" ? el("a", "vch-a", D[m.l].act[label]) : btn("vch-a", D[m.l].act[label]);
       if (kind === "link") { a.href = LINK[to](); if (to === "wa") { a.target = "_blank"; a.rel = "noopener"; } }
       a.addEventListener("click", () => {
-        track("chat_action", { action: label, topic: m.id });
+        track("chat_action", { action: label, topic: ai ? "ai" : m.id });
         if (kind === "form") return openForm(m.l);
         if (kind === "link") return;
         if (small.matches) close(false);
@@ -150,10 +158,27 @@
   }
   const toEnd = node => { list.scrollTop = node && node.offsetHeight > list.clientHeight ? node.offsetTop - 12 : list.scrollHeight; };
   function push(m) { log.push(m); if (log.length > MAX) log = log.slice(-MAX); save(); const n = draw(m); toEnd(n); return n; }
-  function ask(text, id, l) {
-    const r = id ? { id, lang: l } : understand(text, L());
-    push({ q: text, l: r.lang }); push({ id: r.id, l: r.lang });
-    track("chat_question", { topic: r.id, language: r.lang });      /* the topic only, never the visitor's text */
+  let waiting = null;                                    /* the request in progress */
+  async function ask(text, id, l) {
+    if (waiting) return;
+    const local = id ? { id, lang: l } : understand(text, L()), lang = scriptOf(text) || local.lang;
+    push({ q: text, l: lang });
+    if (!chatId) chatId = newId();
+    const me = waiting = new AbortController(), to = setTimeout(() => me.abort(), 45000), dots = bubble("bot", D[lang].ui.typing, lang);
+    dots.classList.add("is-typing"); toEnd(); snd.disabled = true;
+    let out = { id: local.id, l: local.lang }, limited = false;
+    try {
+      const res = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat: chatId, text, language: L(), page: location.pathname }), signal: me.signal });
+      const j = await res.json();
+      if (res.status === 429) limited = true;
+      else if (j.ok && typeof j.reply === "string") out = { r: j.reply, b: j.buttons || [], l: scriptOf(j.reply) || "en" };
+      else if (j.ok && D[j.language] && D[j.language].a[j.topic === "human" ? "contact" : j.topic]) out = { id: j.topic, l: j.language };
+    } catch (e) { /* offline or timeout: the prepared answer is shown */ }
+    clearTimeout(to);
+    if (waiting !== me) return;                          /* the visitor started over meanwhile */
+    waiting = null; snd.disabled = false; dots.remove();
+    push(limited ? { r: D[lang].ui.rate, b: ["form", "wa"], l: lang } : out);
+    track("chat_question", { topic: out.r != null ? "ai" : out.id, language: out.l });      /* never the visitor's text */
   }
 
   /* ---------- 4. contact form inside the chat ---------- */
@@ -161,7 +186,7 @@
   function openForm(l) {
     const old = list.querySelector(".vch-form"); if (old) old.remove();
     const F = D[l].form, f = el("form", "vch-form"), born = Date.now(); f.noValidate = true; f.lang = l;
-    const lastQ = (() => { for (let i = log.length - 1; i > 0; i--) if (log[i].id === "unknown" && log[i - 1].q) return log[i - 1].q; return ""; })();
+    const lastQ = (() => { for (let i = log.length - 1; i > 0; i--) if ((log[i].id === "unknown" || log[i].r != null) && log[i - 1].q) return log[i - 1].q; return ""; })();
     const fld = (key, label, input) => { const w = el("label", "vch-f"), e = el("span", "vch-e"); e.id = "vch-e-" + key; input.name = key; input.setAttribute("aria-describedby", e.id); w.append(el("span", "", label), input, e); f.append(w); return input; };
     f.append(el("b", "", F.title));
     const nm = fld("name", F.name, el("input")), ct = fld("contact", F.contact, el("input")), ms = fld("message", F.msg, el("textarea"));
@@ -182,7 +207,7 @@
       sending = true; go2.disabled = true; go2.textContent = F.sending;
       try {
         const r = await submitLead({ kind: "chat", name: nm.value.trim(), email: c.email, phone: c.phone, company: "", message: ms.value.trim(), chat_questions: asked,
-          language: l, consent: true, source: "chat", page: location.href.split("#")[0], submitted_at: new Date().toISOString() });
+          language: l, consent: true, source: "chat", chat_id: chatId, page: location.href.split("#")[0], submitted_at: new Date().toISOString() });
         track("form_submit", { form: "chat", language: l });
         const name = nm.value.trim(); f.remove(); push({ ok: r.id, name, l }); inp.focus({ preventScroll: true });
       } catch (e) { showSendError(err, e && e.kind); }
@@ -206,9 +231,9 @@
   }
   fab.addEventListener("click", () => (panel.hidden ? open() : close(true)));
   x.addEventListener("click", () => close(true));
-  redo.addEventListener("click", () => { if (sending) return; log = []; redraw(); save(); inp.focus({ preventScroll: true }); });
+  redo.addEventListener("click", () => { if (sending) return; if (waiting) { waiting.abort(); waiting = null; snd.disabled = false; } chatId = ""; try { sessionStorage.removeItem(KEY + "-id"); } catch (e) { /* ignore */ } log = []; redraw(); save(); inp.focus({ preventScroll: true }); });
   panel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); close(true); } });
-  bar.addEventListener("submit", e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; inp.value = ""; ask(v); });
+  bar.addEventListener("submit", e => { e.preventDefault(); const v = inp.value.trim(); if (!v || waiting) return; inp.value = ""; ask(v); });
   /* keep the button above the cookie banner while it is shown */
   const ck = document.querySelector("#consent");
   const lift = () => wrap.style.setProperty("--vch-ck", ck && !ck.hidden && ck.offsetHeight ? ck.offsetHeight + 12 + "px" : "0px");

@@ -11,3 +11,8 @@ package-lock.json
 .dev.vars
 admin-api.js
 admin-stats.js
+.gitignore
+chat-agent.js
+chat-env.js
+tests
+wrangler.preview.jsonc

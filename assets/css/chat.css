@@ -29,6 +29,11 @@
 .vch-bar input{height:44px}
 .vch-bar input::placeholder{color:#A9B5B1;opacity:1}
 .vch-send{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:#1B6A5F;color:#fff;display:grid;place-items:center;cursor:pointer}
+.vch-send:disabled{opacity:.5;cursor:default}
+.vch-note{margin:-4px 0 0;padding:0 16px 12px;font-size:12px;line-height:1.4;color:#A9B5B1}
+.vch-note a{color:inherit;text-decoration:underline}
+.vch-m.is-typing p{color:#A9B5B1;animation:vchPulse 1.2s ease-in-out infinite alternate}
+@keyframes vchPulse{to{opacity:.45}}
 .vch-form{display:grid;gap:10px;padding:16px;border-radius:16px;border:1px solid rgba(155,168,163,.28);font-size:14px;line-height:1.45}
 .vch-form>b{font-size:15px}
 .vch-f{display:grid;gap:5px}
@@ -43,7 +48,7 @@
 .vch-form [aria-invalid=true]{border-color:#ff8585}
 .vch-form .btn{justify-content:center;min-height:44px}
 html[data-theme=light] .vch-panel{background:#fff;color:#0b1512}
-html[data-theme=light] .vch-ttl small,html[data-theme=light] .vch-form small,html[data-theme=light] .vch-bar input::placeholder{color:#55625d}
+html[data-theme=light] .vch-ttl small,html[data-theme=light] .vch-note,html[data-theme=light] .vch-m.is-typing p,html[data-theme=light] .vch-form small,html[data-theme=light] .vch-bar input::placeholder{color:#55625d}
 html[data-theme=light] .vch-m.bot p{background:#EBF0EE}
 html[data-theme=light] .vch-a{border-color:rgba(27,106,95,.5)}
 html[data-theme=light] .vch-chip{border-color:rgba(11,21,18,.24)}
@@ -56,9 +61,9 @@ html[data-theme=light] .vch-e,html[data-theme=light] .vch-err{color:#b3261e}
 @media (max-width:599px){
   .vch-panel{left:0;right:0;top:var(--vch-t,0);bottom:auto;width:auto;height:var(--vch-h,100dvh);border:0;border-radius:0}
   .vch-head{padding-top:calc(8px + env(safe-area-inset-top,0px))}
-  .vch-bar{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .vch-note{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   html.vch-on{overflow:hidden}
   html.vch-on .vch-fab{display:none}
 }
-@media (prefers-reduced-motion:reduce){.vch-panel{animation:none}.vch-fab{transition:none}}
+@media (prefers-reduced-motion:reduce){.vch-panel,.vch-m.is-typing p{animation:none}.vch-fab{transition:none}}
 @media print{.vch{display:none}}

@@ -120,3 +120,12 @@ textarea{resize:vertical;min-height:42px}
 .filters2 select,.filters2 input[type=date]{min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
 .filters2 #exportCsv{margin-left:auto;text-decoration:none}
 #contactList .prow input{min-width:240px}
+
+/* chat conversations */
+.talk{display:grid;gap:12px;margin:16px 0}
+.talk .msg{max-width:92%;justify-self:start}
+.talk .msg.me{justify-self:end}
+.talk .msg small{color:var(--mu)}
+.talk .msg p{margin:4px 0 0;padding:10px 12px;border-radius:12px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere}
+.talk .msg.me p{border:1px solid var(--line)}
+#chatLead{border:0;background:none;padding:0;font:inherit;cursor:pointer;text-decoration:underline}

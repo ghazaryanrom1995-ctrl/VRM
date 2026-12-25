@@ -4,6 +4,8 @@
    Every valid lead is saved to D1 (table "leads") and e-mailed to the owner.
    Everything else is served from the static assets (index.html + assets/) exactly as before.
 
+   POST /api/chat  ← the site chat: AI agent, see chat-agent.js.
+
    /api/admin/* and /admin/ → admin panel (see admin-api.js).
 
    Bindings / settings (wrangler.jsonc + secrets):
@@ -17,6 +19,7 @@
    ===================================================================== */
 
 import { handleAdmin } from "./admin-api.js";
+import { chatReply, isChatId } from "./chat-agent.js";
 
 const KINDS = new Set(["configurator", "contact", "free_design_preview", "chat"]);
 const MAX_BODY = 32 * 1024;            /* bytes */
@@ -178,6 +181,8 @@ async function handleLead(req, env, ctx) {
     } catch (e) { console.error("D1 insert failed", e && e.message); }
   }
 
+  if (saved && isChatId(p.chat_id)) ctx.waitUntil(env.DB.prepare("UPDATE chats SET lead_id = ?1 WHERE id = ?2").bind(lead.id, p.chat_id).run().catch(() => {}));   /* the message was left in a chat */
+
   /* 2) notify: e-mail and Telegram in parallel */
   const sendMail = async () => {
     if (!(env.LEAD_MAIL && env.LEAD_TO && env.LEAD_FROM)) return "off";
@@ -200,12 +205,26 @@ async function handleLead(req, env, ctx) {
   return json(200, { ok: true, id: lead.id }, cors);
 }
 
+async function handleChat(req, env, ctx) {
+  if (req.method !== "POST") return json(405, { ok: false, error: "method" }, { allow: "POST" });
+  if (!(req.headers.get("content-type") || "").includes("application/json")) return json(415, { ok: false, error: "type" });
+  const origin = req.headers.get("origin");
+  if (origin && origin !== new URL(req.url).origin && !ALLOWED_ORIGINS.some(re => re.test(origin))) return json(403, { ok: false, error: "origin" });
+  const raw = await req.text(); if (raw.length > 8192) return json(413, { ok: false, error: "size" });
+  let p; try { p = JSON.parse(raw); } catch (e) { p = null; }
+  if (!p || typeof p !== "object") return json(400, { ok: false, error: "invalid" });
+  const ip = req.headers.get("cf-connecting-ip") || "";
+  const [status, body] = await chatReply(env, ctx, p, ip ? (await sha256((env.IP_SALT || "vrm") + ip)).slice(0, 32) : "");
+  return json(status, body);
+}
+
 const SPA_ROUTE = /^\/(services|work|process|pricing|free|about|start|privacy|terms|(service|project)\/[a-z0-9]+)\/?$/i;
 
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/api/lead") return handleLead(req, env, ctx);
+    if (url.pathname === "/api/chat") return handleChat(req, env, ctx);
     if (url.pathname.startsWith("/api/admin/")) return handleAdmin(req, env, url);
     if (url.pathname === "/admin") return Response.redirect(url.origin + "/admin/", 301);
     if (url.pathname.startsWith("/admin/")) {

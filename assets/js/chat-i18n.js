@@ -1,10 +1,11 @@
 /* VRM chat assistant — texts, answers and keywords (hy primary, en, ru).
+   The answers are the facts the AI agent knows (English ones, see chat-agent.js) and what visitors get when the AI is not available.
    Answers never contain typed-in prices or terms: {placeholders} are filled from VRM_PRICING and CONFIG.contact at the moment of the answer (see vars() in chat.js).
    Keyword syntax: "word" = the visitor's word starts with it · "=word" = exact word · "~word" = weak hint · "two words" = phrase.
    "hy" keywords also hold Armenian typed in Latin letters. */
 window.VRM_CHAT_I18N = {
   hy: {
-    ui: { open: "Բացել չաթը", close: "Փակել չաթը", title: "VRM օգնական", sub: "Ավտոմատ պատասխաններ", ph: "Գրեք ձեր հարցը…", send: "Ուղարկել", log: "Չաթի հաղորդագրություններ", you: "Դուք", bot: "Օգնական", restart: "Սկսել նորից" },
+    ui: { open: "Բացել չաթը", close: "Փակել չաթը", title: "VRM օգնական", sub: "AI ագենտ", ph: "Գրեք ձեր հարցը…", send: "Ուղարկել", log: "Չաթի հաղորդագրություններ", you: "Դուք", bot: "Օգնական", restart: "Սկսել նորից", typing: "Գրում է…", note: "Պատասխանում է AI-ը և կարող է սխալվել։ Զրույցը պահվում է։", privacy: "Գաղտնիություն", rate: "Հաղորդագրությունները շատ են։ Մի փոքր ուշ կրկին գրեք կամ թողեք կոնտակտ։" },
     form: { title: "Թողեք կոնտակտ, և մենք կպատասխանենք", name: "Անուն", contact: "Հեռախոս կամ email", msg: "Հաղորդագրություն", consent: "Համաձայն եմ տվյալներիս մշակմանը՝ համաձայն", privacy: "Գաղտնիության քաղաքականության", note: "Հայտին կկցվեն այս չաթում գրած ձեր հարցերը։", send: "Ուղարկել", sending: "Ուղարկվում է…",
       eName: "Գրեք ձեր անունը", eContact: "Գրեք ճիշտ հեռախոսահամար կամ email", eMsg: "Գրեք հաղորդագրությունը", eConsent: "Անհրաժեշտ է ձեր համաձայնությունը",
       ok: "Շնորհակալություն, {name}։ Հաղորդագրությունն ուղարկված է, համարը՝ {id}։ Կկապվենք ձեզ հետ։" },
@@ -12,7 +13,7 @@ window.VRM_CHAT_I18N = {
     act: { pricing: "Դիտել գները", calc: "Հաշվել արժեքը", free: "Ստանալ անվճար մակետ", start: "Սկսել նախագիծը", services: "Բոլոր ծառայությունները", work: "Դիտել աշխատանքները", process: "Դիտել ընթացքը", more: "Մանրամասն", form: "Թողնել հաղորդագրություն", wa: "WhatsApp", call: "Զանգել", mail: "Email", ig: "Instagram" },
     chips: { price: "Գներ", free: "Անվճար մակետ", time: "Ժամկետներ", services: "Ծառայություններ", contact: "Կապ" },
     a: {
-      hello: "Բարև ձեզ։ Ես VRM-ի ավտոմատ օգնականն եմ։ Կպատասխանեմ գների, ժամկետների և ծառայությունների մասին հարցերին։ Ի՞նչն է ձեզ հետաքրքրում։",
+      hello: "Բարև ձեզ։ Ես VRM-ի AI ագենտն եմ։ Պատմեք՝ ինչ կայք է ձեզ պետք, և ես կօգնեմ ընտրել լուծումը, գինն ու ժամկետը։",
       thanks: "Խնդրեմ։ Եթե այլ հարց ունենաք, գրեք։",
       bye: "Շնորհակալություն այցի համար։ Հաջողություն ձեզ։",
       who: "Ես ավտոմատ օգնական եմ և պատասխանում եմ պատրաստի տեղեկություններով։ Եթե ուզում եք խոսել մարդու հետ, թողեք հաղորդագրություն կամ գրեք WhatsApp-ով։",
@@ -76,7 +77,7 @@ window.VRM_CHAT_I18N = {
     }
   },
   en: {
-    ui: { open: "Open chat", close: "Close chat", title: "VRM assistant", sub: "Automated answers", ph: "Type your question…", send: "Send", log: "Chat messages", you: "You", bot: "Assistant", restart: "Start over" },
+    ui: { open: "Open chat", close: "Close chat", title: "VRM assistant", sub: "AI agent", ph: "Type your question…", send: "Send", log: "Chat messages", you: "You", bot: "Assistant", restart: "Start over", typing: "Typing…", note: "Answers come from an AI and can be wrong. The chat is saved.", privacy: "Privacy", rate: "That’s a lot of messages. Please write again a little later or leave your contact." },
     form: { title: "Leave your contact and we’ll reply", name: "Name", contact: "Phone or email", msg: "Message", consent: "I agree to the processing of my data as described in the", privacy: "Privacy Policy", note: "The questions you typed in this chat will be attached.", send: "Send", sending: "Sending…",
       eName: "Enter your name", eContact: "Enter a valid phone number or email", eMsg: "Enter a message", eConsent: "Your consent is required",
       ok: "Thank you, {name}. Your message has been sent, reference {id}. We’ll get in touch with you." },
@@ -84,7 +85,7 @@ window.VRM_CHAT_I18N = {
     act: { pricing: "See pricing", calc: "Estimate the cost", free: "Get a free mockup", start: "Start a project", services: "All services", work: "See our work", process: "See the process", more: "Learn more", form: "Leave a message", wa: "WhatsApp", call: "Call", mail: "Email", ig: "Instagram" },
     chips: { price: "Prices", free: "Free mockup", time: "Timing", services: "Services", contact: "Contact" },
     a: {
-      hello: "Hello! I’m VRM’s automated assistant. I can answer questions about prices, timing and services. What would you like to know?",
+      hello: "Hello! I’m VRM’s AI agent. Tell me what kind of website you need, and I’ll help with the right option, the price and the timing.",
       thanks: "You’re welcome. If you have another question, just type it.",
       bye: "Thanks for visiting. Have a great day!",
       who: "I’m an automated assistant and I reply with prepared information. If you’d like to talk to a person, leave a message or write to us on WhatsApp.",
@@ -148,7 +149,7 @@ window.VRM_CHAT_I18N = {
     }
   },
   ru: {
-    ui: { open: "Открыть чат", close: "Закрыть чат", title: "Помощник VRM", sub: "Автоматические ответы", ph: "Напишите ваш вопрос…", send: "Отправить", log: "Сообщения чата", you: "Вы", bot: "Помощник", restart: "Начать заново" },
+    ui: { open: "Открыть чат", close: "Закрыть чат", title: "Помощник VRM", sub: "AI-агент", ph: "Напишите ваш вопрос…", send: "Отправить", log: "Сообщения чата", you: "Вы", bot: "Помощник", restart: "Начать заново", typing: "Печатает…", note: "Отвечает AI, он может ошибаться. Переписка сохраняется.", privacy: "Конфиденциальность", rate: "Слишком много сообщений. Напишите чуть позже или оставьте контакт." },
     form: { title: "Оставьте контакт, и мы ответим", name: "Имя", contact: "Телефон или email", msg: "Сообщение", consent: "Я согласен на обработку моих данных в соответствии с", privacy: "Политикой конфиденциальности", note: "К заявке будут приложены ваши вопросы из этого чата.", send: "Отправить", sending: "Отправляется…",
       eName: "Укажите имя", eContact: "Укажите правильный телефон или email", eMsg: "Напишите сообщение", eConsent: "Нужно ваше согласие",
       ok: "Спасибо, {name}. Сообщение отправлено, номер {id}. Мы свяжемся с вами." },
@@ -156,7 +157,7 @@ window.VRM_CHAT_I18N = {
     act: { pricing: "Смотреть цены", calc: "Рассчитать стоимость", free: "Получить бесплатный макет", start: "Начать проект", services: "Все услуги", work: "Смотреть работы", process: "Смотреть этапы", more: "Подробнее", form: "Оставить сообщение", wa: "WhatsApp", call: "Позвонить", mail: "Email", ig: "Instagram" },
     chips: { price: "Цены", free: "Бесплатный макет", time: "Сроки", services: "Услуги", contact: "Контакты" },
     a: {
-      hello: "Здравствуйте! Я автоматический помощник VRM. Отвечу на вопросы о ценах, сроках и услугах. Что вас интересует?",
+      hello: "Здравствуйте! Я AI-агент VRM. Расскажите, какой сайт вам нужен, и я помогу с вариантом, ценой и сроками.",
       thanks: "Пожалуйста. Если появится ещё вопрос, пишите.",
       bye: "Спасибо, что заглянули. Всего доброго!",
       who: "Я автоматический помощник и отвечаю готовой информацией. Если хотите поговорить с человеком, оставьте сообщение или напишите в WhatsApp.",

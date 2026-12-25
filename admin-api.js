@@ -202,6 +202,29 @@ export async function handleAdmin(req, env, url) {
     return json(200, { ok: true });
   }
 
+  /* ---- site chat conversations ---- */
+  if (path === "/chats" && method === "GET") {
+    const text = (url.searchParams.get("q") || "").trim().slice(0, 100), before = url.searchParams.get("before") || "";
+    const where = [], args = [], arg = v => { args.push(v); return "?" + args.length; };
+    if (text) where.push(`EXISTS (SELECT 1 FROM chat_messages m WHERE m.chat_id = c.id AND instr(m.body, ${arg(text)}) > 0)`);
+    if (/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(before)) where.push(`c.updated_at < ${arg(before)}`);
+    const r = await env.DB.prepare(`SELECT c.id, c.created_at, c.updated_at, c.language, c.lead_id, (SELECT COUNT(*) FROM chat_messages m WHERE m.chat_id = c.id AND m.role = 'visitor') AS n,
+      (SELECT m.body FROM chat_messages m WHERE m.chat_id = c.id AND m.role = 'visitor' ORDER BY m.id LIMIT 1) AS first
+      FROM chats c ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY c.updated_at DESC LIMIT 100`).bind(...args).all();
+    return json(200, { ok: true, chats: r.results, more: r.results.length === 100 });
+  }
+  const chatPath = path.match(/^\/chats\/([0-9a-f-]{36})$/);
+  if (chatPath && method === "GET") {
+    const chat = await env.DB.prepare("SELECT id, created_at, updated_at, language, page, lead_id FROM chats WHERE id = ?1").bind(chatPath[1]).first();
+    if (!chat) return json(404, { ok: false, error: "not-found" });
+    const m = await env.DB.prepare("SELECT created_at, role, source, body FROM chat_messages WHERE chat_id = ?1 ORDER BY id").bind(chat.id).all();
+    return json(200, { ok: true, chat, messages: m.results });
+  }
+  if (chatPath && method === "DELETE") {
+    await env.DB.batch([env.DB.prepare("DELETE FROM chat_messages WHERE chat_id = ?1").bind(chatPath[1]), env.DB.prepare("DELETE FROM chats WHERE id = ?1").bind(chatPath[1])]);
+    return json(200, { ok: true });
+  }
+
   /* ---- leads ---- */
   if ((path === "/leads" || path === "/leads/export") && method === "GET") {
     const st = url.searchParams.get("status") || "", q = (url.searchParams.get("q") || "").trim().slice(0, 100);

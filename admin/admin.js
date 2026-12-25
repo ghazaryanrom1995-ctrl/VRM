@@ -48,10 +48,42 @@
     if (name === "texts" || name === "prices" || name === "contacts") loadContent();
     if (name === "history") loadHistory();
     if (name === "stats") loadStats();
+    if (name === "chats") loadChats();
     if (name === "settings") loadTg();
     syncSaveBar();
   }
   $(".tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) tab(b.dataset.tab); });
+
+  /* ================= CHATS ================= */
+  let chatQ = "", chatT, chatLast = "";
+  async function loadChats(more = false) {
+    const qs = new URLSearchParams(); if (chatQ) qs.set("q", chatQ); if (more) qs.set("before", chatLast);
+    let d; try { d = await api("/chats?" + qs); } catch (e) { if (e.message !== "auth") toast("Զրույցները չհաջողվեց բեռնել։", true); return; }
+    const rows = d.chats.map(c => `<tr data-id="${esc(c.id)}"><td>${esc(fmtDate(c.updated_at))}<br><small>${esc(LANG_N[c.language] || "")}</small></td><td>${esc((c.first || "").slice(0, 140))}</td><td>${c.n}</td><td>${c.lead_id ? esc(c.lead_id) : ""}</td></tr>`).join("");
+    const tb = $("#chatsTbl tbody"); if (more) tb.insertAdjacentHTML("beforeend", rows); else tb.innerHTML = rows;
+    if (d.chats.length) chatLast = d.chats[d.chats.length - 1].updated_at;
+    $("#chatsMore").hidden = !d.more; $("#chatsEmpty").hidden = !!tb.children.length;
+  }
+  $("#chatsMore").addEventListener("click", () => loadChats(true));
+  $("#chatSearch").addEventListener("input", e => { clearTimeout(chatT); chatT = setTimeout(() => { chatQ = e.target.value.trim(); loadChats(); }, 300); });
+  function closeChat() { $("#chatDetail").hidden = true; $("#chatsWrap").classList.remove("open"); $$("#chatsTbl tr").forEach(r => r.classList.remove("sel")); }
+  $("#chatsTbl tbody").addEventListener("click", async e => {
+    const tr = e.target.closest("tr[data-id]"); if (!tr) return;
+    let d; try { d = await api("/chats/" + tr.dataset.id); } catch (err) { if (err.message !== "auth") toast("Զրույցը չհաջողվեց բացել։", true); return; }
+    $$("#chatsTbl tr").forEach(r => r.classList.toggle("sel", r === tr));
+    const box = $("#chatDetail"), c = d.chat;
+    box.innerHTML = `<button class="btn ghost x" id="closeChat" aria-label="Փակել">✕</button><h3>Զրույց</h3><small class="muted">${esc(fmtDate(c.created_at))} · ${esc(c.page || "")}</small>
+      ${c.lead_id ? `<p>Թողել է հայտ՝ <button class="link" id="chatLead" type="button">${esc(c.lead_id)}</button></p>` : ""}
+      <div class="talk">${d.messages.map(m => `<div class="msg ${m.role === "visitor" ? "me" : ""}"><small>${m.role === "visitor" ? "Այցելու" : m.source === "ai" ? "AI ագենտ" : "Պատրաստի պատասխան"} · ${esc(fmtDate(m.created_at))}</small><p>${esc(m.body)}</p></div>`).join("")}</div>
+      <button class="btn ghost" id="delChat" type="button">Ջնջել զրույցը</button>`;
+    box.hidden = false; $("#chatsWrap").classList.add("open");
+    $("#closeChat").onclick = closeChat;
+    if (c.lead_id) $("#chatLead").onclick = () => { tab("leads"); openLead(c.lead_id); };
+    $("#delChat").onclick = async () => {
+      if (!confirm("Ջնջե՞լ այս զրույցը։ Հետ բերել հնարավոր չի լինի։")) return;
+      try { await api("/chats/" + c.id, { method: "DELETE", body: {} }); closeChat(); toast("Ջնջված է։"); loadChats(); } catch (err) { toast("Չհաջողվեց ջնջել։", true); }
+    };
+  });
 
   /* ================= LEADS ================= */
   let leadFilter = "", leadQ = "", leadSel = null, searchT;

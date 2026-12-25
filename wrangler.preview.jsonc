@@ -1,0 +1,11 @@
+{
+	// Test copy of the site (branch chat-bot): https://vrm-chat-preview.vrm-webstudio.workers.dev
+	// Own database, no e-mail or Telegram, so nothing here reaches the live site or its leads.
+	"name": "vrm-chat-preview",
+	"main": "worker.js",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/admin", "/admin/*"] },
+	"d1_databases": [{ "binding": "DB", "database_name": "vrm-chat-preview", "database_id": "7f94a51d-a60f-4119-a527-140aaf007fb7" }],
+	"vars": { "CHAT_DAILY_MAX": "100" }
+}
