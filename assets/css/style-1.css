@@ -736,6 +736,8 @@ html[lang="hy"] .lh-title{line-height:1.16}
 .h2.words .hl:nth-child(1) .w{transform:translateX(-70px)}
 .h2.words .hl:nth-child(2) .w{transform:translateX(70px)}
 .h2.words.in .w{transform:none}
+/* phones/tablets: the words really return to their place (the nth-child rules above are more specific), so the title is not cut at the screen edge */
+@media (max-width:899px){.h2.words.in .hl:nth-child(n) .w{transform:none}}
 .cm-head .h2 .ln>span{-webkit-text-fill-color:transparent}
 /* process: steps with long Armenian names no longer overlap */
 .ps h3{font-size:clamp(16px,1.4vw,21px);overflow-wrap:anywhere;hyphens:auto}
