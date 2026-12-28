@@ -60,7 +60,7 @@
           { head: ["Ծառայություն", "Ինչ է անում", "Ինչ տվյալներ"], rows: [
             ["Cloudflare (ԱՄՆ)", "Կայքի տեղադրում և պաշտպանություն, հայտերի տվյալների բազա, ծանուցման նամակների ուղարկում, այցելությունների վիճակագրություն առանց cookie-ների", "Հայտի բոլոր տվյալները, IP հասցեն՝ կայքը բացելու պահին, այցելության տվյալները"],
             ["Google Gmail (ԱՄՆ)", "Մեր փոստարկղը", "Նոր հայտի ծանուցումը և ձեր նամակները"],
-            ["Telegram", "Նոր հայտի արագ ծանուցում մեր թիմին", "Անուն, կոնտակտ, ընկերություն, հաղորդագրություն, նախագծի ընտրություններ"],
+            ["Telegram", "Նոր հայտի արագ ծանուցում մեր թիմին", "Միայն անունը, հայտի համարը և նախագծի տեսակը՝ առանց կոնտակտի և հաղորդագրության"],
             ["Google Analytics (ԱՄՆ)", "Այցելությունների վիճակագրություն՝ միայն ձեր համաձայնությամբ", "Cookie-ի նույնացուցիչ, դիտված էջեր և սեղմումներ, սարք, մոտավոր տեղադրություն"],
             chat(["Anthropic (ԱՄՆ)", "Չաթի արհեստական բանականություն", "Չաթում գրված հաղորդագրությունները"]),
             turnstile(["Cloudflare Turnstile (ԱՄՆ)", "Ստուգում, որ ձևն ուղարկում է մարդ, ոչ թե ռոբոտ", "IP հասցե, դիտարկիչի և սարքի տեխնիկական տվյալներ"])
@@ -69,7 +69,7 @@
           "Պետական մարմիններին տվյալներ փոխանցում ենք միայն օրենքով նախատեսված դեպքերում։"],
         ["transfer", "Տվյալների փոխանցում այլ երկրներ",
           "Նշված ծառայությունները գործում են Հայաստանից դուրս։ Հայտերի բազան պահվում է Cloudflare-ի սերվերներում՝ Հյուսիսային Ամերիկայում։",
-          "ԱՄՆ կազմակերպությունները ներառված են անձնական տվյալների պաշտպանության բավարար մակարդակ ապահովող պետությունների [ցանկում](" + LIST + "), որը հաստատել է Անձնական տվյալների պաշտպանության գործակալությունը։ Telegram-ը կարող է տվյալները մշակել նաև այդ ցանկում չներառված երկրներում։",
+          "ԱՄՆ կազմակերպությունները ներառված են անձնական տվյալների պաշտպանության բավարար մակարդակ ապահովող պետությունների [ցանկում](" + LIST + "), որը հաստատել է Անձնական տվյալների պաշտպանության գործակալությունը։ Telegram-ը կարող է իրեն փոխանցված անունը և նախագծի տեսակը մշակել նաև այդ ցանկում չներառված երկրներում։",
           "Ձևն ուղարկելով և համաձայնության նշումը դնելով՝ համաձայնում եք նաև այս փոխանցումներին։ Եթե չեք ցանկանում, որ ձեր տվյալներն անցնեն այս ծառայություններով, կարող եք զանգահարել մեզ՝ {phone}։"],
         ["retention", "Որքան ենք պահում",
           { head: ["Տվյալներ", "Ժամկետ"], rows: [
@@ -152,7 +152,7 @@
           { head: ["Service", "What it does", "What data"], rows: [
             ["Cloudflare (USA)", "Hosts and protects the site, stores the request database, sends notification emails, counts visits without cookies", "All request data, your IP address while you open the site, visit data"],
             ["Google Gmail (USA)", "Our mailbox", "Notifications of new requests and your emails"],
-            ["Telegram", "Quick notification of a new request to our team", "Name, contact, company, message, project choices"],
+            ["Telegram", "Quick notification of a new request to our team", "Only the name, request number and project type, without contacts or the message"],
             ["Google Analytics (USA)", "Visit statistics, only with your consent", "Cookie identifier, pages viewed and clicks, device, approximate location"],
             chat(["Anthropic (USA)", "The AI behind the chat", "Messages written in the chat"]),
             turnstile(["Cloudflare Turnstile (USA)", "Checks that a form is sent by a person and not a robot", "IP address, technical data of the browser and device"])
@@ -161,7 +161,7 @@
           "We give data to state bodies only in the cases provided for by law."],
         ["transfer", "Transfer to other countries",
           "These services operate outside Armenia. The request database is stored on Cloudflare servers in North America.",
-          "US organisations are on the [list](" + LIST + ") of states with an adequate level of personal data protection, approved by Armenia’s Personal Data Protection Agency. Telegram may also process data in countries that are not on that list.",
+          "US organisations are on the [list](" + LIST + ") of states with an adequate level of personal data protection, approved by Armenia’s Personal Data Protection Agency. Telegram may also process the name and project type it receives in countries that are not on that list.",
           "By ticking the consent box and sending the form, you also agree to these transfers. If you do not want your data to pass through these services, you can call us: {phone}."],
         ["retention", "How long we keep it",
           { head: ["Data", "Period"], rows: [
@@ -244,7 +244,7 @@
           { head: ["Сервис", "Что делает", "Какие данные"], rows: [
             ["Cloudflare (США)", "Размещение и защита сайта, база данных заявок, отправка писем-уведомлений, статистика посещений без cookie", "Все данные заявки, IP-адрес в момент открытия сайта, данные о посещении"],
             ["Google Gmail (США)", "Наш почтовый ящик", "Уведомления о новых заявках и ваши письма"],
-            ["Telegram", "Быстрое уведомление нашей команды о новой заявке", "Имя, контакт, компания, сообщение, выбранные параметры проекта"],
+            ["Telegram", "Быстрое уведомление нашей команды о новой заявке", "Только имя, номер заявки и тип проекта, без контактов и сообщения"],
             ["Google Analytics (США)", "Статистика посещений, только с вашего согласия", "Идентификатор cookie, просмотренные страницы и нажатия, устройство, примерное местоположение"],
             chat(["Anthropic (США)", "Искусственный интеллект чата", "Сообщения, написанные в чате"]),
             turnstile(["Cloudflare Turnstile (США)", "Проверка, что форму отправляет человек, а не робот", "IP-адрес, технические данные браузера и устройства"])
@@ -253,7 +253,7 @@
           "Государственным органам мы передаём данные только в случаях, предусмотренных законом."],
         ["transfer", "Передача данных в другие страны",
           "Перечисленные сервисы работают за пределами Армении. База заявок хранится на серверах Cloudflare в Северной Америке.",
-          "Организации США включены в [список](" + LIST + ") государств с достаточным уровнем защиты персональных данных, который утвердило Агентство по защите персональных данных Армении. Telegram может обрабатывать данные и в странах, которых нет в этом списке.",
+          "Организации США включены в [список](" + LIST + ") государств с достаточным уровнем защиты персональных данных, который утвердило Агентство по защите персональных данных Армении. Telegram может обрабатывать полученные имя и тип проекта и в странах, которых нет в этом списке.",
           "Ставя отметку о согласии и отправляя форму, вы соглашаетесь и на эту передачу. Если вы не хотите, чтобы ваши данные проходили через эти сервисы, позвоните нам: {phone}."],
         ["retention", "Сколько мы храним данные",
           { head: ["Данные", "Срок"], rows: [
