@@ -11,8 +11,8 @@
 (function (W) {
   "use strict";
   const OPERATOR = {
-    name:    { hy: "", en: "", ru: "" },   /* full name of the person who runs VRM (not a company) */
-    address: { hy: "", en: "", ru: "" }    /* registered or actual place of residence */
+    name:    { hy: "Ռոման Ղազարյան", en: "Roman Ghazaryan", ru: "Roman Ghazaryan" },   /* full name of the person who runs VRM (not a company) */
+    address: { hy: "Երևան, Հայաստան", en: "Yerevan, Armenia", ru: "Ереван, Армения" }    /* registered or actual place of residence */
   };
   const UPDATED = "2026-12-28";
 
