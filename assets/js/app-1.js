@@ -155,28 +155,6 @@ const I18N = {
    "home": "Home",
    "privacy": {
     "title": "Privacy Policy",
-    "secs": [
-     [
-      "Information we collect",
-      "When you send an inquiry we collect the details you provide: your name, email, optional phone and company, your message, and your project preferences."
-     ],
-     [
-      "How we use it",
-      "We use this information only to respond to your inquiry and prepare a proposal."
-     ],
-     [
-      "Analytics and cookies",
-      "Analytics cookies are used only if you accept them in the cookie banner. You can change your choice at any time."
-     ],
-     [
-      "Your rights",
-      "You may request access to, correction of, or deletion of your data at any time by contacting us."
-     ],
-     [
-      "Chat",
-      "The chat on this website is answered by an AI. What you write there is saved so that we can read it and improve our answers, and is processed by Anthropic, the provider of the AI model. We delete conversations 90 days after the last message, or earlier if you ask. Please don’t write sensitive personal data in the chat."
-     ]
-    ],
     "draft": "This is a draft policy and should be reviewed by a legal professional before launch."
    },
    "terms": {
@@ -770,28 +748,6 @@ const I18N = {
    "home": "Գլխավոր",
    "privacy": {
     "title": "Գաղտնիության քաղաքականություն",
-    "secs": [
-     [
-      "Ինչ տվյալներ ենք հավաքում",
-      "Երբ ուղարկում եք հարցում, մենք հավաքում ենք ձեր տրամադրած տվյալները՝ անունը, էլ. փոստը, ըստ ցանկության՝ հեռախոսը և ընկերությունը, հաղորդագրությունը և նախագծի նախընտրությունները։"
-     ],
-     [
-      "Ինչպես ենք օգտագործում",
-      "Այս տվյալները օգտագործում ենք միայն ձեր հարցմանը պատասխանելու և առաջարկ պատրաստելու համար։"
-     ],
-     [
-      "Վերլուծություն և cookie-ներ",
-      "Վերլուծական cookie-ները միացվում են միայն եթե ընդունեք դրանք cookie-ի ծանուցման մեջ։ Ձեր ընտրությունը կարող եք փոխել ցանկացած ժամանակ։"
-     ],
-     [
-      "Ձեր իրավունքները",
-      "Դուք կարող եք ցանկացած պահի պահանջել ձեր տվյալների մատչելիությունը, ուղղումը կամ ջնջումը՝ կապվելով մեզ հետ։"
-     ],
-     [
-      "Չաթ",
-      "Կայքի չաթում պատասխանում է արհեստական բանականություն (AI)։ Ձեր գրածը պահվում է, որպեսզի կարողանանք կարդալ այն և բարելավել պատասխանները, և մշակվում է AI մոդելի մատակարար Anthropic ընկերության կողմից։ Զրույցները ջնջում ենք վերջին հաղորդագրությունից 90 օր հետո կամ ավելի շուտ՝ ձեր խնդրանքով։ Խնդրում ենք չաթում զգայուն անձնական տվյալներ չգրել։"
-     ]
-    ],
     "draft": "Սա նախնական տարբերակ է. գործարկումից առաջ այն անհրաժեշտ է վերանայել իրավաբանի կողմից։"
    },
    "terms": {
@@ -1382,28 +1338,6 @@ const I18N = {
    "home": "Главная",
    "privacy": {
     "title": "Политика конфиденциальности",
-    "secs": [
-     [
-      "Какие данные мы собираем",
-      "Когда вы отправляете заявку, мы собираем предоставленные вами сведения: имя, электронную почту, при желании — телефон и компанию, сообщение и предпочтения по проекту."
-     ],
-     [
-      "Как мы их используем",
-      "Мы используем эти данные только для ответа на вашу заявку и подготовки предложения."
-     ],
-     [
-      "Аналитика и cookie",
-      "Аналитические cookie используются только если вы приняли их в баннере cookie. Свой выбор можно изменить в любое время."
-     ],
-     [
-      "Ваши права",
-      "Вы можете в любое время запросить доступ к своим данным, их исправление или удаление, связавшись с нами."
-     ],
-     [
-      "Чат",
-      "В чате на сайте отвечает искусственный интеллект (AI). Ваши сообщения сохраняются, чтобы мы могли читать их и улучшать ответы, и обрабатываются компанией Anthropic, поставщиком модели AI. Мы удаляем переписку через 90 дней после последнего сообщения или раньше по вашей просьбе. Пожалуйста, не пишите в чате чувствительные личные данные."
-     ]
-    ],
     "draft": "Это черновая версия; перед запуском её необходимо проверить у юриста."
    },
    "terms": {
@@ -2979,6 +2913,11 @@ function applyRouteFromHash(first) {
 }
 
 /* ------------------------------ detail pages ------------------------------ */
+let privacyP = null;
+const loadPrivacy = () => privacyP || (privacyP = new Promise((res, rej) => {
+  const s = document.createElement("script"); s.src = (USE_PATH ? "/" : "") + "assets/js/privacy.js"; s.async = true;
+  s.onload = res; s.onerror = () => { privacyP = null; rej(new Error("privacy")); }; document.head.appendChild(s);
+}));
 const crumbs = (mid, cur) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="#home" data-route="home">${esc(t("legal.home"))}</a><span aria-hidden="true">/</span>${mid ? mid + '<span aria-hidden="true">/</span>' : ""}<span aria-current="page">${esc(cur)}</span></nav>`;
 function renderRoute() {
   const d = $("#v-detail"), n = route.name, m = t("meta");
@@ -3012,7 +2951,13 @@ function renderRoute() {
     pvInit(d);
   } else {
     const L = t("legal." + n); document.title = L.title + " — VRM"; updateHead(m.desc);
-    d.innerHTML = `<div class="page"><div class="container legal">${crumbs("", L.title)}<h1 class="pg-h1" tabindex="-1" style="margin-top:28px">${esc(L.title)}</h1>${L.secs.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join("")}<p class="draft">${esc(L.draft)}</p>
+    let body, draft = true;
+    if (n === "privacy") {   /* the text lives in privacy.js and is loaded when the page opens */
+      const P = window.VRM_PRIVACY;
+      if (P) { body = P.html(lang, CONFIG.contact, { chat: !!$('link[href*="chat.css"]'), turnstile: !!CONFIG.turnstileSiteKey }); draft = !P.complete(lang); }
+      else { body = `<p>${esc(CONFIG.contact.email)}</p>`; draft = false; loadPrivacy().then(() => { if (route.name === "privacy") renderRoute(); }).catch(() => {}); }
+    } else body = L.secs.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join("");
+    d.innerHTML = `<div class="page"><div class="container legal">${crumbs("", L.title)}<h1 class="pg-h1" tabindex="-1" style="margin-top:28px">${esc(L.title)}</h1>${body}${draft ? `<p class="draft">${esc(L.draft)}</p>` : ""}
       <div class="pg-nav"><a class="btn btn-ghost" href="#home" data-route="home">${icon("prev")}<span>${esc(t("legal.home"))}</span></a></div></div></div>`;
   }
   applyI18n(d);

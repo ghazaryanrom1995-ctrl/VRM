@@ -77,3 +77,16 @@ test("chat message: phone or e-mail, the visitor's questions reach the e-mail", 
   assert.match(e.calls.mail[0].subject, /Chat message/); assert.match(e.calls.mail[0].text, /how much\?/);
   assert.equal((await post(env(), { kind: "chat", name: "A", consent: true })).status, 422);
 });
+test("Telegram gets only the name, reference and project type", async () => {
+  const real = globalThis.fetch; let sent = "";
+  globalThis.fetch = async (u, o) => { assert.match(String(u), /^https:\/\/api\.telegram\.org\//); sent = JSON.parse(o.body).text; return new Response('{"ok":true}'); };
+  try {
+    const e = env({ TG_BOT_TOKEN: "t", TG_CHAT_ID: "1" });
+    const r = await post(e, { ...valid, name: "Anna", phone: "+37499123456", company: "SecretCo", message: "private text", industry_label: "Clinic", config: { type: "landing", budget: "b1" } });
+    assert.equal(r.status, 200); assert.ok(sent.includes("Anna") && sent.includes("Լենդինգ") && sent.includes((await r.json()).id));
+    for (const x of ["test@example.com", "99123456", "SecretCo", "private text", "Clinic", "b1"]) assert.ok(!sent.includes(x), x);
+    assert.ok(e.calls.mail[0].text.includes("private text"));
+    const lost = await post(env({ TG_BOT_TOKEN: "t", TG_CHAT_ID: "1", DB: undefined, LEAD_MAIL: undefined }), valid);
+    assert.equal(lost.status, 500);   /* neither saved nor e-mailed: the visitor must see an error */
+  } finally { globalThis.fetch = real; }
+});
