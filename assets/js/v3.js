@@ -96,6 +96,8 @@
       I.legal.terms.secs = I.legal.terms.secs.concat(x.terms.map(([a, b]) => [a, fill(b)]));
     }
   });
+  /* /terms opened directly: app-1.js drew the page before these sections were added */
+  try { if (route.name === "terms") renderRoute(); } catch (_) { /* ignore */ }
   const T = k => { const o = (I18N[L()] || I18N.hy).v3; return k.split(".").reduce((a, p) => (a == null ? a : a[p]), o); };
 
   /* ---------- 2. markup ---------- */

@@ -11,3 +11,5 @@ package-lock.json
 .dev.vars
 admin-api.js
 admin-stats.js
+seo-meta.js
+tests

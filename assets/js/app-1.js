@@ -18,7 +18,7 @@ const CONFIG = {
   /* Optional spam shield: Cloudflare Turnstile site key (public). Leave empty to use only honeypot + timing + rate limit.
      If set, the endpoint MUST verify the token server-side (worker.js does). Formspree: use its own spam settings instead. */
   turnstileSiteKey: "",
-  /* Sharing image, relative to baseUrl (1200x630). TODO(og-image): file does not exist yet. */
+  /* Sharing image, relative to baseUrl (1200x630). */
   ogImage: "/og-image.jpg",
   /* Google Analytics 4: set a Measurement ID (G-XXXXXXXXXX). Loads only after cookie consent. */
   ga4Id: "G-P7TKG60B6X",
@@ -176,8 +176,7 @@ const I18N = {
       "Limitation of liability",
       "The information on this website is provided “as is”. Sending an inquiry does not create a contractual obligation."
      ]
-    ],
-    "draft": "These terms are a draft and should be reviewed by a legal professional before launch."
+    ]
    }
   },
   "svc": {
@@ -371,9 +370,7 @@ const I18N = {
    "desc": "VRM — Value Results Mastery A premium digital agency designing and developing websites that elevate brands and turn visitors into customers."
   },
   "nav": {
-    "free": "Бесплатный макет",
-    "free": "Անվճար մակետ",
-    "free": "Free mockup",
+   "free": "Free mockup",
    "home": "Home",
    "services": "Services",
    "work": "Work",
@@ -769,8 +766,7 @@ const I18N = {
       "Պատասխանատվության սահմանափակում",
       "Կայքի տեղեկատվությունը ներկայացվում է «ինչպես կա»։ Հարցման ուղարկումը չի ստեղծում պայմանագրային պարտավորություն։"
      ]
-    ],
-    "draft": "Այս պայմանները նախնական տարբերակ են. գործարկումից առաջ դրանք անհրաժեշտ է վերանայել իրավաբանի կողմից։"
+    ]
    }
   },
   "svc": {
@@ -964,6 +960,7 @@ const I18N = {
    "desc": "VRM — Value Results Mastery Պրեմիում թվային գործակալություն՝ անհատական կայքեր, լենդինգներ, UI/UX դիզայն և էլ. առևտուր։"
   },
   "nav": {
+   "free": "Անվճար մակետ",
    "home": "Գլխավոր",
    "services": "Ծառայություններ",
    "work": "Աշխատանքներ",
@@ -1359,8 +1356,7 @@ const I18N = {
       "Ограничение ответственности",
       "Информация на сайте предоставляется «как есть». Отправка заявки не создаёт договорных обязательств."
      ]
-    ],
-    "draft": "Эти условия являются черновиком; перед запуском их необходимо проверить у юриста."
+    ]
    }
   },
   "svc": {
@@ -1554,6 +1550,7 @@ const I18N = {
    "desc": "VRM — Value Results Mastery Премиальное цифровое агентство: сайты, лендинги, UI/UX дизайн и e-commerce, которые усиливают бренд и приводят клиентов."
   },
   "nav": {
+   "free": "Бесплатный макет",
    "home": "Главная",
    "services": "Услуги",
    "work": "Работы",
@@ -2199,10 +2196,21 @@ function track(name, params = {}) {
   if (gaLoaded && typeof window.gtag === "function") window.gtag("event", name, params);
 }
 function loadGA() {
-  if (gaLoaded || !CONFIG.ga4Id || store.get(CONFIG.storage.consent) !== "granted") return;
+  if (!CONFIG.ga4Id || store.get(CONFIG.storage.consent) !== "granted") return;
+  window["ga-disable-" + CONFIG.ga4Id] = false;
+  if (gaLoaded) return;
   const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(CONFIG.ga4Id); document.head.appendChild(s);
   window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag("js", new Date()); window.gtag("config", CONFIG.ga4Id, { anonymize_ip: true }); gaLoaded = true;
+}
+
+/* consent withdrawn: stop Google Analytics at once and remove its cookies */
+function stopGA() {
+  if (!CONFIG.ga4Id) return;
+  window["ga-disable-" + CONFIG.ga4Id] = true;
+  const host = location.hostname, domains = ["", host, "." + host, "." + host.split(".").slice(-2).join(".")];
+  document.cookie.split(";").map(c => c.split("=")[0].trim()).filter(n => /^_ga(_|$)/.test(n)).forEach(n =>
+    domains.forEach(d => { document.cookie = n + "=; path=/; max-age=0" + (d ? "; domain=" + d : ""); }));
 }
 
 /* ------------------------------ project mockups ------------------------------ */
@@ -2950,7 +2958,7 @@ function renderRoute() {
     pvInit(d);
   } else {
     const L = t("legal." + n); document.title = L.title + " — VRM"; updateHead(m.desc);
-    let body, draft = true;
+    let body, draft = false;
     if (n === "privacy") {   /* the text lives in privacy.js and is loaded when the page opens */
       const P = window.VRM_PRIVACY;
       if (P) { body = P.html(lang, CONFIG.contact, { chat: !!$('link[href*="chat.css"]'), turnstile: !!CONFIG.turnstileSiteKey }); draft = !P.complete(lang); }
@@ -2988,7 +2996,7 @@ document.addEventListener("click", e => {
   if (e.target.id === "contactDlg") { closeDlg(); return; }
   if (e.target.closest("#cookieSet")) { $("#consent").hidden = false; return; }
   if (e.target.closest("#ckYes")) { store.set(CONFIG.storage.consent, "granted"); $("#consent").hidden = true; loadGA(); track("consent", { analytics: "granted" }); return; }
-  if (e.target.closest("#ckNo")) { store.set(CONFIG.storage.consent, "denied"); $("#consent").hidden = true; return; }
+  if (e.target.closest("#ckNo")) { store.set(CONFIG.storage.consent, "denied"); stopGA(); $("#consent").hidden = true; return; }
 });
 document.addEventListener("input", e => {
   if (e.target.id === "cfgDate") { cfgState.date = e.target.value; if (cfgState.date) cfgState.flexible = false; syncConfigUI(); }

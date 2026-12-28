@@ -1,7 +1,9 @@
 /* Worker: page URLs and the lead endpoint, with fake bindings (no network, no real database or e-mail). Run: node --test tests/ */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import worker from "../worker.js";
+import { SEO_META } from "../seo-meta.js";
 
 function env(extra = {}) {
   const calls = { assets: [], sql: [], mail: [] };
@@ -20,19 +22,32 @@ const post = (e, body, headers = {}) => worker.fetch(new Request("https://vrm.am
   method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9", origin: "https://vrm.am", ...headers },
   body: typeof body === "string" ? body : JSON.stringify(body) }), e, ctx);
 
-test("page URLs serve index.html", async () => {
-  for (const p of ["/services", "/pricing/", "/free", "/service/web", "/project/kora", "/privacy", "/terms"]) {
-    const e = env(); const r = await get(e, p);
-    assert.equal(r.status, 200, p); assert.equal(await r.text(), "<html>index</html>"); assert.deepEqual(e.calls.assets, ["/"]);
+test("page URLs serve index.html with their own head", async () => {
+  const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const page = async p => { const e = env(); e.ASSETS.fetch = async r => { e.calls.assets.push(new URL(r.url).pathname); return new Response(index, { headers: { "content-type": "text/html", etag: "x" } }); }; const r = await get(e, p); return { e, r, t: await r.text() }; };
+  for (const p of ["/", "/services", "/pricing/", "/free", "/service/web", "/project/kora", "/privacy", "/terms"]) {
+    const { e, r, t } = await page(p), path = p.replace(/(.)\/$/, "$1");
+    assert.equal(r.status, 200, p); assert.deepEqual(e.calls.assets, ["/"]); assert.equal(r.headers.get("etag"), null);
+    assert.ok(t.includes(`<link rel="canonical" href="https://vrm.am${path}">`), p);
+    assert.equal(r.headers.get("x-content-type-options"), "nosniff"); assert.match(r.headers.get("content-security-policy"), /frame-ancestors 'self'/);
   }
+  const { t } = await page("/services?lang=en");
+  for (const x of ['<html lang="en"', "<title>Services — VRM</title>", '<link rel="canonical" href="https://vrm.am/services?lang=en">', '<link rel="alternate" hreflang="ru" href="https://vrm.am/services?lang=ru">',
+    '<link rel="alternate" hreflang="x-default" href="https://vrm.am/services">', '<meta property="og:title" content="Services — VRM">', '<meta property="og:locale" content="en_US">']) assert.ok(t.includes(x), x);
+});
+test("every page of the sitemap has a title and description in 3 languages", () => {
+  const map = readFileSync(new URL("../sitemap.xml", import.meta.url), "utf8");
+  const paths = new Set([...map.matchAll(/<loc>https:\/\/vrm\.am([^<?]*)/g)].map(m => m[1]));
+  assert.deepEqual([...paths].sort(), Object.keys(SEO_META).sort());
+  for (const [p, m] of Object.entries(SEO_META)) for (const l of ["hy", "en", "ru"]) assert.ok(m[l] && m[l][0] && m[l][1], p + " " + l);
 });
 test("HEAD on a page URL has no body", async () => { const r = await get(env(), "/work", "HEAD"); assert.equal(r.status, 200); assert.equal(await r.text(), ""); });
-test("unknown paths and files are passed through unchanged", async () => {
-  const e = env();
-  assert.equal((await get(e, "/nope")).status, 404);
-  assert.equal((await get(e, "/service/web/extra")).status, 404);
-  assert.equal((await get(e, "/assets/css/v3.css")).status, 200);
-  assert.deepEqual(e.calls.assets, ["/nope", "/service/web/extra", "/assets/css/v3.css"]);
+test("unknown pages get the 404 page, files are passed through unchanged", async () => {
+  for (const p of ["/nope", "/service/web/extra", "/project/zzz", "/service/zzz"]) {
+    const e = env(); e.ASSETS.fetch = async r => new URL(r.url).pathname === "/404" ? new Response("not found page") : new Response(null, { status: 404 });
+    const r = await get(e, p); assert.equal(r.status, 404, p); assert.equal(await r.text(), "not found page");
+  }
+  const e = env(); assert.equal((await get(e, "/assets/css/v3.css")).status, 200); assert.deepEqual(e.calls.assets, ["/assets/css/v3.css"]);
 });
 
 const valid = { kind: "configurator", name: "Test", email: "test@example.com", consent: true, language: "hy" };

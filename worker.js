@@ -17,6 +17,7 @@
    ===================================================================== */
 
 import { handleAdmin } from "./admin-api.js";
+import { SEO_META } from "./seo-meta.js";
 
 const KINDS = new Set(["configurator", "contact", "free_design_preview"]);
 const MAX_BODY = 32 * 1024;            /* bytes */
@@ -197,7 +198,62 @@ async function handleLead(req, env, ctx) {
   return json(200, { ok: true, id: lead.id }, cors);
 }
 
-const SPA_ROUTE = /^\/(services|work|process|pricing|free|about|start|privacy|terms|(service|project)\/[a-z0-9]+)\/?$/i;
+/* ---------------- pages ---------------- */
+const SITE = "https://vrm.am", LANGS = ["hy", "en", "ru"], OG_LOCALE = { hy: "hy_AM", en: "en_US", ru: "ru_RU" };
+/* 'unsafe-inline' stays: the page uses inline scripts and styles. The demo previews (srcdoc iframes) inherit this policy. */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://cloudflareinsights.com",
+  "frame-src 'self' https://challenges.cloudflare.com",
+  "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'"
+].join("; ");
+function secure(h) {
+  h.set("strict-transport-security", "max-age=31536000");
+  h.set("x-content-type-options", "nosniff");
+  h.set("content-security-policy", CSP);
+  h.set("permissions-policy", "camera=(), microphone=(), geolocation=(), payment=()");
+  if (!h.has("x-frame-options")) h.set("x-frame-options", "SAMEORIGIN");
+  if (!h.has("referrer-policy")) h.set("referrer-policy", "strict-origin-when-cross-origin");
+  return h;
+}
+/* a plain GET without the visitor's conditional headers: the HTML is changed here, so the file's own ETag must not produce a 304 */
+const asset = (env, url, path) => env.ASSETS.fetch(new Request(new URL(path, url)));
+
+/* title, description, canonical, hreflang and sharing tags of one page and language (same values as updateHead() in app-1.js) */
+export function pageHead(html, path, lang) {
+  const [title, desc] = SEO_META[path][lang].map(esc);
+  const href = l => SITE + path + (l === "hy" ? "" : "?lang=" + l), url = href(lang);
+  const put = (re, v) => { html = html.replace(re, (m, a, b) => a + v + b); };
+  put(/(<html lang=")[^"]*(")/, lang);
+  put(/(<title>)[^<]*(<\/title>)/, title);
+  put(/(<meta name="description" content=")[^"]*(")/, desc);
+  put(/(<meta property="og:title" content=")[^"]*(")/, title);
+  put(/(<meta property="og:description" content=")[^"]*(")/, desc);
+  put(/(<meta property="og:url" content=")[^"]*(")/, url);
+  put(/(<meta property="og:locale" content=")[^"]*(")/, OG_LOCALE[lang]);
+  put(/(<link rel="canonical" href=")[^"]*(")/, url);
+  for (const l of [...LANGS, "x-default"]) put(new RegExp(`(<link rel="alternate" hreflang="${l}" href=")[^"]*(")`), href(l === "x-default" ? "hy" : l));
+  let i = 0; const alt = LANGS.filter(l => l !== lang);
+  html = html.replace(/(<meta property="og:locale:alternate" content=")[^"]*(")/g, (m, a, b) => a + OG_LOCALE[alt[i++]] + b);
+  return html;
+}
+async function servePage(req, env, url, path) {
+  const res = await asset(env, url, "/");
+  if (!res.ok) return res;
+  const q = (url.searchParams.get("lang") || "").toLowerCase(), h = secure(new Headers(res.headers));
+  ["etag", "last-modified", "content-length"].forEach(k => h.delete(k));
+  h.set("cache-control", "public, max-age=0, must-revalidate");
+  const html = pageHead(await res.text(), path, LANGS.includes(q) ? q : "hy");
+  return new Response(req.method === "HEAD" ? null : html, { status: 200, headers: h });
+}
+async function notFound(req, env, url) {
+  const res = await asset(env, url, "/404"), h = secure(new Headers({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" }));
+  return new Response(req.method === "HEAD" ? null : res.ok ? await res.text() : "404", { status: 404, headers: h });
+}
 
 export default {
   async fetch(req, env, ctx) {
@@ -209,13 +265,14 @@ export default {
       /* admin UI files are public static files (no data in them); keep them out of search engines and caches */
       const res = await env.ASSETS.fetch(req), h = new Headers(res.headers);
       h.set("x-robots-tag", "noindex, nofollow"); h.set("cache-control", "no-store"); h.set("x-frame-options", "DENY"); h.set("referrer-policy", "same-origin");
-      return new Response(res.body, { status: res.status, headers: h });
+      return new Response(res.body, { status: res.status, headers: secure(h) });
     }
-    /* v4: real page URLs (/services, /service/web …) get index.html; the page script picks the route from the path */
-    if ((req.method === "GET" || req.method === "HEAD") && SPA_ROUTE.test(url.pathname)) {
-      const res = await env.ASSETS.fetch(new Request(new URL("/", url), req)), h = new Headers(res.headers);
-      h.set("cache-control", "public, max-age=0, must-revalidate");
-      return new Response(req.method === "HEAD" ? null : res.body, { status: res.status, headers: h });
+    if (req.method === "GET" || req.method === "HEAD") {
+      /* every page has a real URL (/services, /service/web …) and gets index.html with its own head; the page script picks the route from the path */
+      const path = url.pathname.toLowerCase().replace(/(.)\/$/, "$1");
+      if (Object.hasOwn(SEO_META, path)) return servePage(req, env, url, path);
+      const res = await env.ASSETS.fetch(req);
+      return res.status === 404 && !/\.(?!html?$)[a-z0-9]+$/i.test(url.pathname) ? notFound(req, env, url) : res;
     }
     return env.ASSETS.fetch(req);
   }
