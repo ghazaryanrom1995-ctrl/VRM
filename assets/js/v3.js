@@ -32,10 +32,6 @@
       filters: { label: "Զտել ծառայությունները", all: "Բոլորը", biz: "Բիզնեսի համար", shop: "Առցանց վաճառք", personal: "Անձնական" },
       dur: ["≈ 1 օր", "", "1–2 օր", "{a}–{b} օր՝ ըստ փաթեթի", "1–3 օր", "1 օր"],
       durNote: "Ժամկետները մոտավոր են և կախված են նախագծի ծավալից ու տեղեկատվության տրամադրումից։",
-      privacy: [
-        ["Կապ", "Հարցերի և տվյալների վերաբերյալ դիմումների համար գրեք {mail} հասցեին կամ WhatsApp-ով՝ {phone}։"],
-        ["Հայտերի մշակում", "Ձեր հայտը պահվում է պաշտպանված տվյալների բազայում։ Նոր հայտի մասին VRM-ը ծանուցում է ստանում էլ. փոստով և Telegram-ով։ Ձեր տվյալները չենք վաճառում և չենք փոխանցում երրորդ անձանց՝ գովազդային նպատակով։"]
-      ],
       terms: [
         ["Անվճար նախնական մակետ", "Անվճար առաջարկը ներառում է կայքի գլխավոր էջի նախնական դիզայնի մակետ, որը պատրաստվում է անհրաժեշտ տեղեկատվությունը ստանալուց հետո 72 ժամվա ընթացքում։ Կանխավճար չի պահանջվում, իսկ հայտը ինքնաբերաբար վճարովի պատվերի չի վերածվում։"],
         ["Գներ", "Կայքում ներկայացված գները մեկնարկային են և նշված են ՀՀ դրամով։ Վերջնական արժեքը համաձայնեցվում է անհատապես՝ նախքան աշխատանքների մեկնարկը։"],
@@ -57,10 +53,6 @@
       filters: { label: "Filter services", all: "All", biz: "For business", shop: "Online sales", personal: "Personal" },
       dur: ["≈ 1 day", "", "1–2 days", "{a}–{b} days by package", "1–3 days", "1 day"],
       durNote: "Timeframes are approximate and depend on the scope and on when we receive the information.",
-      privacy: [
-        ["Contact", "For questions or data requests, write to {mail} or on WhatsApp: {phone}."],
-        ["How requests are handled", "Your request is stored in a protected database. VRM is notified of new requests by email and Telegram. We do not sell your data or share it with third parties for advertising."]
-      ],
       terms: [
         ["Free preliminary mockup", "The free offer includes a preliminary design mockup of the website homepage, prepared within 72 hours after we receive the necessary information. No advance payment is required, and a request never turns into a paid order automatically."],
         ["Prices", "Prices on this website are starting prices in Armenian dram (AMD). The final price is agreed individually before work begins."],
@@ -82,10 +74,6 @@
       filters: { label: "Фильтр услуг", all: "Все", biz: "Для бизнеса", shop: "Онлайн-продажи", personal: "Личное" },
       dur: ["≈ 1 день", "", "1–2 дня", "{a}–{b} дней по пакету", "1–3 дня", "1 день"],
       durNote: "Сроки ориентировочные и зависят от объёма проекта и от того, когда мы получим информацию.",
-      privacy: [
-        ["Контакты", "По вопросам и запросам о данных пишите на {mail} или в WhatsApp: {phone}."],
-        ["Обработка заявок", "Ваша заявка хранится в защищённой базе данных. О новых заявках VRM получает уведомления по электронной почте и в Telegram. Мы не продаём ваши данные и не передаём их третьим лицам в рекламных целях."]
-      ],
       terms: [
         ["Бесплатный предварительный макет", "Бесплатное предложение включает предварительный макет дизайна главной страницы сайта, который готовится в течение 72 часов после получения необходимой информации. Предоплата не требуется, а заявка не превращается в платный заказ автоматически."],
         ["Цены", "Цены на сайте — стартовые и указаны в армянских драмах. Итоговая стоимость согласуется индивидуально до начала работ."],
@@ -103,9 +91,8 @@
     if (I.foot) I.foot.logos = x.logos;
     if (I.nav) I.nav.free = x.navFree;
     if (I.h7 && I.h7.s2 && Array.isArray(I.h7.s2.items)) I.h7.s2.items.forEach((it, i) => { if (x.s2go[i]) it.go = x.s2go[i]; });
-    if (I.legal && I.legal.privacy && !legalOnce.has(I.legal)) {
+    if (I.legal && I.legal.terms && !legalOnce.has(I.legal)) {
       legalOnce.add(I.legal);
-      I.legal.privacy.secs = I.legal.privacy.secs.concat(x.privacy.map(([a, b]) => [a, fill(b)]));
       I.legal.terms.secs = I.legal.terms.secs.concat(x.terms.map(([a, b]) => [a, fill(b)]));
     }
   });
