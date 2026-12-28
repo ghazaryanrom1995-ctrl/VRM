@@ -105,20 +105,17 @@ export async function tgSend(env, chatId, html) {
   if (!r.ok || !j.ok) throw new Error((j && j.description) || "telegram " + r.status);
   return j;
 }
+const TYPES = { landing: "Լենդինգ", business: "Բիզնես կայք", ecom: "Առցանց խանութ", custom: "Անհատական վեբ նախագիծ", invite: "Թվային հրավիրատոմս", cv: "Ինքնակենսագրական" };
 async function notifyTelegram(env, lead, p) {
   if (!env.TG_BOT_TOKEN) return "off";
   const chat = await tgChatId(env); if (!chat) return "not-connected";
   const kind = { configurator: "🧩 Նոր հայտ · կոնֆիգուրատոր", contact: "✉️ Նոր հաղորդագրություն", free_design_preview: "🎨 72ժ անվճար preview" }[lead.kind] || "Նոր հայտ";
-  const cfg = p.config && typeof p.config === "object" ? Object.entries(p.config).filter(([, v]) => v !== null && v !== "" && v !== false && !(Array.isArray(v) && !v.length))
-    .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\n") : "";
+  /* data minimisation (privacy policy, "recipients"): only the name and project type go to Telegram; contacts and text are read in /admin */
+  const type = (p.config && Object.hasOwn(TYPES, p.config.type) && TYPES[p.config.type]) || "";
   const lines = [
     `<b>${tgEsc(kind)}</b>`, `<code>${tgEsc(lead.id)}</code>`, "",
-    `👤 ${tgEsc(lead.name)}${lead.company ? " · " + tgEsc(lead.company) : ""}`,
-    lead.email ? `📧 ${tgEsc(lead.email)}` : "", lead.phone ? `📞 ${tgEsc(lead.phone)}` : "",
-    p.industry_label ? `🏷 ${tgEsc(String(p.industry_label).slice(0, 120))}` : "",
-    p.message ? `\n💬 ${tgEsc(String(p.message).slice(0, 1500))}` : "",
-    cfg ? `\n<b>Ընտրություններ</b>\n${tgEsc(cfg.slice(0, 1500))}` : "",
-    `\n🌐 ${tgEsc(lead.language || "")} · https://vrm.am/admin/`
+    `👤 ${tgEsc(lead.name)}`, type ? `🧩 ${tgEsc(type)}` : "",
+    "\nՄանրամասները՝ https://vrm.am/admin/"
   ].filter(Boolean);
   try { await tgSend(env, chat, lines.join("\n")); return "sent"; }
   catch (e) { const err = String(e.message || e).slice(0, 160); console.error("telegram failed", err); return "failed: " + err; }
@@ -191,11 +188,12 @@ async function handleLead(req, env, ctx) {
     } catch (e) { const err = String((e && (e.code || e.message)) || e).slice(0, 160); console.error("send_email failed", err); return "failed: " + err; }
   };
   const [mail, tg] = await Promise.all([sendMail(), notifyTelegram(env, lead, p)]);
-  const mailed = mail === "sent", tgSent = tg === "sent";
+  const mailed = mail === "sent";
 
   if (saved && env.DB) ctx.waitUntil(env.DB.prepare("UPDATE leads SET mail_status = ?1 WHERE id = ?2").bind(`email: ${mail} · telegram: ${tg}`, lead.id).run().catch(() => {}));
 
-  if (!saved && !mailed && !tgSent) return json(500, { ok: false, error: "server" }, cors);
+  /* Telegram alone is not enough: it has no contact details */
+  if (!saved && !mailed) return json(500, { ok: false, error: "server" }, cors);
   return json(200, { ok: true, id: lead.id }, cors);
 }
 

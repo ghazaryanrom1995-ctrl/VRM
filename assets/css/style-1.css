@@ -375,6 +375,29 @@ html[lang="ru"] .pg-h1{font-size:clamp(30px,5.2vw,80px)}
 .legal h2{margin-top:44px;font:600 22px/1.2 var(--f-head)}
 .legal p{margin-top:12px;color:var(--text-2)}
 .legal .draft{margin-top:44px;padding:16px 18px;border:1px solid var(--line-2);border-radius:12px;color:var(--text-2);font-size:14px}
+.legal ul{margin-top:12px;padding-left:22px;list-style:disc;color:var(--text-2)}
+.legal li{margin-top:6px}
+.legal section h2{scroll-margin-top:110px}
+.legal section a,.legal>p a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.legal b{color:var(--text);font-weight:600}
+.legal mark{padding:1px 6px;border-radius:5px;background:#ffd84d;color:#1a1a1a}
+.legal .lg-date{font-size:14px}
+.lg-toc{margin-top:28px;padding:16px 18px;border:1px solid var(--line-2);border-radius:12px}
+.lg-toc summary{cursor:pointer;font-weight:600}
+.lg-toc ol{margin-top:10px;padding-left:22px;list-style:decimal}
+.lg-toc a{color:var(--text-2)}
+.lg-toc a:hover{color:var(--text)}
+.lg-table{margin-top:16px;overflow-x:auto}
+.lg-table table{width:100%;border-collapse:collapse;font-size:15px;color:var(--text-2)}
+.lg-table th,.lg-table td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top;overflow-wrap:break-word}
+.lg-table th,.lg-table td:first-child{color:var(--text);font-weight:600}
+@media (max-width:640px){
+.lg-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lg-table tr{display:block;padding:14px 0;border-bottom:1px solid var(--line-2)}
+.lg-table td{display:block;padding:0;border:0}
+.lg-table td+td{margin-top:8px}
+.lg-table td+td::before{content:attr(data-h);display:block;font-size:13px;color:var(--text-3)}
+}
 .proj-vis{position:relative;max-width:860px;perspective:1500px}
 
 /* ================= FOOTER / DIALOG / CONSENT ================= */
