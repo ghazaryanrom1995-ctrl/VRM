@@ -6,14 +6,13 @@
 
    Text format: a section is [id, title, ...blocks]; a block is "paragraph", ["list", …] or { head: […], rows: [[…]] }.
    { if: "chat" | "turnstile", v: … } marks a block, list item or row that is shown only with that feature.
-   Inline: **bold**, [text](url), {mail} {phone} {name} {taxId} {address}.
+   Inline: **bold**, [text](url), {mail} {phone} {name} {address}.
    ===================================================================== */
 (function (W) {
   "use strict";
   const OPERATOR = {
-    name:    { hy: "", en: "", ru: "" },   /* company or sole proprietor, e.g. «ԱՁ Անուն Ազգանուն» */
-    taxId:   "",                           /* ՀՎՀՀ */
-    address: { hy: "", en: "", ru: "" }    /* registered or actual address */
+    name:    { hy: "", en: "", ru: "" },   /* full name of the person who runs VRM (not a company) */
+    address: { hy: "", en: "", ru: "" }    /* registered or actual place of residence */
   };
   const UPDATED = "2026-12-28";
 
@@ -25,15 +24,15 @@
       updated: "Վերջին թարմացումը՝ {date}", toc: "Բովանդակություն",
       months: ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"],
       date: (d, m, y) => `${y} թ. ${m} ${d}`,
-      missing: { name: "լրացնել՝ ընկերության կամ ԱՁ անվանումը", taxId: "լրացնել՝ ՀՎՀՀ", address: "լրացնել՝ հասցեն" },
+      missing: { name: "լրացնել՝ անուն, ազգանուն, հայրանուն", address: "լրացնել՝ հասցեն" },
       intro: [
         "Այստեղ նկարագրված է, թե ինչ անձնական տվյալներ է ստանում VRM-ը vrm.am կայքի միջոցով, ինչի համար է դրանք օգտագործում, ում է փոխանցում, որքան է պահում և ինչպես կարող եք կառավարել դրանք։",
         "Տվյալները մշակում ենք «Անձնական տվյալների պաշտպանության մասին» [ՀՀ օրենքին](" + LAW + ") համապատասխան։"
       ],
       secs: [
         ["operator", "Ով է մշակում ձեր տվյալները",
-          "Տվյալները մշակողը VRM վեբ ստուդիան է.",
-          ["**Անվանում՝** {name}", "**ՀՎՀՀ՝** {taxId}", "**Հասցե՝** {address}", "**Էլ. փոստ՝** {mail}", "**Հեռախոս և WhatsApp՝** {phone}"],
+          "Տվյալները մշակողը ֆիզիկական անձ է, որը VRM անվամբ մատուցում է կայքերի ստեղծման ծառայություններ։ Այս էջում «VRM» և «մենք» բառերը վերաբերում են նրան։",
+          ["**Անուն՝** {name}", "**Հասցե՝** {address}", "**Էլ. փոստ՝** {mail}", "**Հեռախոս և WhatsApp՝** {phone}"],
           "Տվյալների վերաբերյալ ցանկացած հարցով գրեք {mail} հասցեին։"],
         ["data", "Ինչ տվյալներ ենք ստանում",
           "**Այն, ինչ գրում եք ձևերում** (նախագծի հայտ, կարճ հաղորդագրություն, անվճար մակետի հայտ).",
@@ -47,7 +46,7 @@
           { head: ["Նպատակ", "Իրավական հիմք"], rows: [
             ["Պատասխանել հայտին, պատրաստել առաջարկ կամ անվճար մակետ", "Ձեր համաձայնությունը, որը տալիս եք ձևի նշումով"],
             ["Կնքել և կատարել պայմանագիր, եթե դառնում եք հաճախորդ", "Ձեզ հետ կնքված պայմանագիրը"],
-            ["Վարել հաշվապահություն և կատարել օրենքի այլ պահանջներ", "Օրենքի պահանջը"],
+            ["Կատարել օրենքի պահանջները", "Օրենքի պահանջը"],
             ["Պաշտպանել կայքը սպամից և չարաշահումից", "Ձեր համաձայնությունը, որը տալիս եք հայտն ուղարկելիս"],
             chat(["Պատասխանել չաթում և բարելավել պատասխանները", "Ձեր համաձայնությունը, որը տալիս եք՝ չաթում գրելով նախազգուշացումը տեսնելուց հետո"]),
             ["Հասկանալ, թե ինչպես են օգտագործում կայքը (Google Analytics)", "Ձեր համաձայնությունը, որը տալիս եք cookie-ների պատուհանում"]
@@ -74,7 +73,7 @@
         ["retention", "Որքան ենք պահում",
           { head: ["Տվյալներ", "Ժամկետ"], rows: [
             ["Հայտեր և դրանց վերաբերյալ նամակագրություն", "Առավելագույնը 24 ամիս վերջին շփումից հետո"],
-            ["Պայմանագրեր և հաշվապահական փաստաթղթեր", "Օրենքով սահմանված ժամկետում"],
+            ["Պայմանագրեր և վճարումների փաստաթղթեր", "Օրենքով սահմանված ժամկետում"],
             chat(["Չաթի զրույցներ", "90 օր վերջին հաղորդագրությունից հետո։ Anthropic-ը սովորաբար տվյալները ջնջում է 30 օրվա ընթացքում, բայց կարող է ավելի երկար պահել օրենքի պահանջով կամ իր կանոնների խախտումը ստուգելու համար"]),
             ["Google Analytics-ի տվյալներ", "Առավելագույնը 14 ամիս"],
             ["Բազայի տեխնիկական պահուստային պատճեններ", "Ջնջելուց հետո առավելագույնը 30 օր"]
@@ -117,15 +116,15 @@
       updated: "Last updated: {date}", toc: "Contents",
       months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
       date: (d, m, y) => `${d} ${m} ${y}`,
-      missing: { name: "to fill in: company or sole proprietor name", taxId: "to fill in: tax ID", address: "to fill in: address" },
+      missing: { name: "to fill in: full name", address: "to fill in: address" },
       intro: [
         "This page explains what personal data VRM receives through vrm.am, what we use it for, who we pass it to, how long we keep it and how you can control it.",
         "We process data under the [Law of the Republic of Armenia](" + LAW + ") on Personal Data Protection."
       ],
       secs: [
         ["operator", "Who processes your data",
-          "The data processor under Armenian law is VRM, a web studio:",
-          ["**Name:** {name}", "**Tax ID:** {taxId}", "**Address:** {address}", "**Email:** {mail}", "**Phone and WhatsApp:** {phone}"],
+          "The data processor under Armenian law is a natural person who provides web development services under the name VRM. On this page, “VRM” and “we” refer to that person.",
+          ["**Name:** {name}", "**Address:** {address}", "**Email:** {mail}", "**Phone and WhatsApp:** {phone}"],
           "For any question about your data, write to {mail}."],
         ["data", "What data we receive",
           "**What you write in the forms** (project request, short message, free mockup request):",
@@ -139,7 +138,7 @@
           { head: ["Purpose", "Legal basis"], rows: [
             ["Answering a request, preparing a proposal or a free mockup", "Your consent, given with the checkbox in the form"],
             ["Signing and performing a contract if you become a client", "The contract with you"],
-            ["Accounting and other duties set by law", "Legal requirement"],
+            ["Meeting duties set by law", "Legal requirement"],
             ["Protecting the site from spam and abuse", "Your consent, given when you send a request"],
             chat(["Answering in the chat and improving the answers", "Your consent, given by writing in the chat after seeing the notice there"]),
             ["Understanding how the site is used (Google Analytics)", "Your consent, given in the cookie banner"]
@@ -166,7 +165,7 @@
         ["retention", "How long we keep it",
           { head: ["Data", "Period"], rows: [
             ["Requests and related correspondence", "No longer than 24 months after our last contact"],
-            ["Contracts and accounting documents", "For the period set by law"],
+            ["Contracts and payment documents", "For the period set by law"],
             chat(["Chat conversations", "90 days after the last message. Anthropic normally deletes the data within 30 days, but may keep it longer where the law requires it or to investigate a breach of its rules"]),
             ["Google Analytics data", "No longer than 14 months"],
             ["Technical backups of the database", "No longer than 30 days after deletion"]
@@ -209,15 +208,15 @@
       updated: "Последнее обновление: {date}", toc: "Содержание",
       months: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
       date: (d, m, y) => `${d} ${m} ${y} г.`,
-      missing: { name: "заполнить: название компании или ИП", taxId: "заполнить: налоговый номер (ՀՎՀՀ)", address: "заполнить: адрес" },
+      missing: { name: "заполнить: фамилия, имя, отчество", address: "заполнить: адрес" },
       intro: [
         "Здесь описано, какие персональные данные VRM получает через сайт vrm.am, для чего их использует, кому передаёт, сколько хранит и как вы можете ими управлять.",
         "Мы обрабатываем данные в соответствии с [Законом Республики Армения](" + LAW + ") «О защите персональных данных»."
       ],
       secs: [
         ["operator", "Кто обрабатывает ваши данные",
-          "Данные обрабатывает веб-студия VRM:",
-          ["**Название:** {name}", "**Налоговый номер (ՀՎՀՀ):** {taxId}", "**Адрес:** {address}", "**Эл. почта:** {mail}", "**Телефон и WhatsApp:** {phone}"],
+          "Данные обрабатывает физическое лицо, которое оказывает услуги по созданию сайтов под именем VRM. На этой странице «VRM» и «мы» означают это лицо.",
+          ["**Имя:** {name}", "**Адрес:** {address}", "**Эл. почта:** {mail}", "**Телефон и WhatsApp:** {phone}"],
           "По любым вопросам о ваших данных пишите на {mail}."],
         ["data", "Какие данные мы получаем",
           "**То, что вы пишете в формах** (заявка на проект, короткое сообщение, заявка на бесплатный макет):",
@@ -231,7 +230,7 @@
           { head: ["Цель", "Правовое основание"], rows: [
             ["Ответить на заявку, подготовить предложение или бесплатный макет", "Ваше согласие, которое вы даёте отметкой в форме"],
             ["Заключить и исполнить договор, если вы становитесь клиентом", "Договор с вами"],
-            ["Вести бухгалтерию и выполнять другие требования закона", "Требование закона"],
+            ["Выполнять требования закона", "Требование закона"],
             ["Защитить сайт от спама и злоупотреблений", "Ваше согласие, которое вы даёте при отправке заявки"],
             chat(["Отвечать в чате и улучшать ответы", "Ваше согласие, которое вы даёте, когда пишете в чат, увидев предупреждение"]),
             ["Понимать, как пользуются сайтом (Google Analytics)", "Ваше согласие, которое вы даёте в окне cookie"]
@@ -258,7 +257,7 @@
         ["retention", "Сколько мы храним данные",
           { head: ["Данные", "Срок"], rows: [
             ["Заявки и переписка по ним", "Не более 24 месяцев после последнего общения"],
-            ["Договоры и бухгалтерские документы", "В течение срока, установленного законом"],
+            ["Договоры и платёжные документы", "В течение срока, установленного законом"],
             chat(["Переписка в чате", "90 дней после последнего сообщения. Anthropic обычно удаляет данные в течение 30 дней, но может хранить их дольше по требованию закона или для проверки нарушения своих правил"]),
             ["Данные Google Analytics", "Не более 14 месяцев"],
             ["Технические резервные копии базы", "Не более 30 дней после удаления"]
@@ -301,8 +300,8 @@
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const phoneText = p => { const d = String(p).replace(/\D/g, ""); return d.length === 11 ? `+374 ${d.slice(3, 5)} ${d.slice(5, 8)} ${d.slice(8)}` : String(p); };
-  const operator = (k, l) => String(typeof OPERATOR[k] === "string" ? OPERATOR[k] : OPERATOR[k][l] || "").trim();
-  const complete = l => ["name", "taxId", "address"].every(k => operator(k, l));
+  const operator = (k, l) => String(OPERATOR[k][l] || "").trim();
+  const complete = l => ["name", "address"].every(k => operator(k, l));
 
   /* on: { chat, turnstile } — features the site uses; contact: CONFIG.contact */
   function html(l, contact, on) {
@@ -310,7 +309,7 @@
     const inline = s => esc(s)
       .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
       .replace(/\[([^\]]+)\]\((https:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
-      .replace(/\{(mail|phone|name|taxId|address)\}/g, (m, k) => {
+      .replace(/\{(mail|phone|name|address)\}/g, (m, k) => {
         if (k === "mail") return `<a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>`;
         if (k === "phone") return `<a href="tel:${esc(contact.phone)}">${esc(phoneText(contact.phone))}</a>`;
         const v = operator(k, l); return v ? esc(v) : `<mark>[${esc(X.missing[k])}]</mark>`;

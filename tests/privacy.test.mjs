@@ -26,8 +26,8 @@ test("no markup is left unrendered; contacts are links", () => {
   }
 });
 test("empty operator fields are marked and keep the page a draft", () => {
-  const save = JSON.stringify(P.OPERATOR), set = v => Object.assign(P.OPERATOR, { name: { hy: v, en: v, ru: v }, taxId: v, address: { hy: v, en: v, ru: v } });
-  set(""); assert.equal(P.complete("hy"), false); assert.equal((P.html("hy", contact, {}).match(/<mark>/g) || []).length, 3);
+  const save = JSON.stringify(P.OPERATOR), set = v => Object.assign(P.OPERATOR, { name: { hy: v, en: v, ru: v }, address: { hy: v, en: v, ru: v } });
+  set(""); assert.equal(P.complete("hy"), false); assert.equal((P.html("hy", contact, {}).match(/<mark>/g) || []).length, 2);
   set("X<Y"); assert.equal(P.complete("ru"), true); const h = P.html("ru", contact, {}); assert.ok(!h.includes("<mark>") && h.includes("X&lt;Y"));
   Object.assign(P.OPERATOR, JSON.parse(save));
 });
