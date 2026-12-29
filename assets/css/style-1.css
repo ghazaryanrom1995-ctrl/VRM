@@ -349,6 +349,8 @@ html[lang="hy"] .feat h3{font-size:clamp(24px,3vw,42px);letter-spacing:-.01em}
 .final{position:relative;isolation:isolate;overflow:hidden;padding-block:clamp(100px,12vw,190px);background:var(--g-atmo)}
 .final::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,transparent,var(--vc13));pointer-events:none;z-index:0}
 .final::before{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(180deg,var(--vc13),transparent);pointer-events:none;z-index:0}
+/* the two fades above belong to the background: keep the cards and buttons above them */
+.final>.container{position:relative;z-index:1}
 .final .h2{font-size:clamp(36px,6vw,92px)}
 .final .lead{margin-top:24px}
 
