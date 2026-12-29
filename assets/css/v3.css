@@ -108,3 +108,30 @@ html[data-theme=light] .nav .lang button:not([aria-pressed="true"]){color:#4a555
 html.light #cfgForm.one .fld[data-f="name"] input, html.light #cfgForm.one .fld[data-f="contact"] input,
 [data-theme="light"] #cfgForm.one .fld[data-f="name"] input, [data-theme="light"] #cfgForm.one .fld[data-f="contact"] input { border-color: rgba(0, 0, 0, .3); }
 #cfgForm.one .fld[data-f="name"] label, #cfgForm.one .fld[data-f="contact"] label { opacity: 1; color: inherit; }
+
+/* ---------- header: language, theme and start button never collide or leave the pill ---------- */
+@media (min-width:900px){
+  #nav .nav-r{gap:12px;margin:0;justify-content:space-between}
+  #nav .lang{font-size:11.5px;opacity:.9}
+  #nav .thm{padding:1px}
+  #nav .thm-b{width:26px;height:26px}
+  #nav .nav-menu .btn-primary{margin:0;height:32px}
+}
+/* desktop: logo | links | two tidy rows of the same width */
+@media (min-width:1060px){
+  #nav{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;row-gap:5px;column-gap:18px;align-content:center;padding:0 26px 0 20px}
+  #nav .nav-menu .nav-links{grid-row:1 / span 2;align-self:center;gap:calc(10px + (min(100vw,1280px) - 1060px)*.04)}
+  #nav .nav-menu .nav-links a{font-size:clamp(13px,1.24vw,16px)!important}
+  #nav .nav-r{justify-self:stretch;align-self:center}
+  #nav .nav-menu .btn-primary{width:auto;justify-self:stretch;align-self:center}
+  /* the home page has no start button in the header: centre the switches */
+  html:has(#v-home[data-page="home"]:not([hidden])) #nav .nav-r{grid-row:1 / span 2}
+}
+/* small laptop / tablet landscape: links get their own row */
+@media (min-width:900px) and (max-width:1059px){
+  #nav{grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;row-gap:4px;column-gap:14px;padding:8px 16px 4px}
+  #nav .nav-logo{grid-row:1}
+  #nav .nav-r{grid-column:2;grid-row:1;justify-self:end;align-self:center}
+  #nav .nav-menu .btn-primary{grid-column:3;grid-row:1;align-self:center}
+  #nav .nav-menu .nav-links{grid-column:1 / -1;grid-row:2;justify-self:center;gap:clamp(14px,1.8vw,20px)}
+}
